@@ -1,37 +1,62 @@
-const form = document.getElementById('contactForm');
-const submitBtn = document.getElementById('submitBtn');
-const statusBanner = document.getElementById('formStatusBanner');
-const turnstileEl = document.getElementById('turnstileWidget');
+const form = document.getElementById("contactForm");
+const submitBtn = document.getElementById("submitBtn");
+const statusBanner = document.getElementById("formStatusBanner");
+const turnstileEl = document.getElementById("turnstileWidget");
+const formTokenInput = document.getElementById("formToken");
 
 const FALLBACK_MESSAGES = {
-  missing_fields: 'Please fill in all required fields.',
-  missing_token: 'Security check missing. Please complete the verification widget.',
-  verification_failed: 'Security verification failed. Please try again.',
-  links_not_allowed: 'Links are not allowed in contact messages.',
-  input_too_long: 'Your message exceeds the maximum allowed length.',
-  invalid_origin: 'Invalid request origin.',
-  email_failed: 'Could not send your message right now. Please try again later.',
-  server_error: 'A server error occurred. Please try again later.',
+  missing_fields: "Please fill in all required fields.",
+  missing_token:
+    "Security check missing. Please complete the verification widget.",
+  verification_failed: "Security verification failed. Please try again.",
+  links_not_allowed: "Links are not allowed in contact messages.",
+  input_too_long: "Your message exceeds the maximum allowed length.",
+  invalid_origin: "Invalid request origin.",
+  missing_form_token:
+    "Form security token is missing. Please refresh the page.",
+  invalid_form_token: "Invalid form security token. Please refresh the page.",
+  submitted_too_fast:
+    "Please take a moment to complete the form before submitting.",
+  form_token_expired:
+    "Your form session expired. Please refresh and try again.",
+  email_failed:
+    "Could not send your message right now. Please try again later.",
+  server_error: "A server error occurred. Please try again later.",
 };
 
 function showStatus(type, text) {
   if (!statusBanner) return;
   statusBanner.textContent = text;
   statusBanner.className = `status-banner status-${type}`;
-  statusBanner.setAttribute('role', 'alert');
+  statusBanner.setAttribute("role", "alert");
 }
 
 function clearStatus() {
   if (!statusBanner) return;
-  statusBanner.textContent = '';
-  statusBanner.className = '';
-  statusBanner.removeAttribute('role');
+  statusBanner.textContent = "";
+  statusBanner.className = "";
+  statusBanner.removeAttribute("role");
 }
 
 function resetTurnstileWidget() {
   if (submitBtn) submitBtn.disabled = true;
   if (window.turnstile && turnstileEl) {
     window.turnstile.reset(turnstileEl);
+  }
+}
+
+async function refreshFormToken() {
+  if (!formTokenInput) return;
+  try {
+    const res = await fetch("/api/form-token", { cache: "no-store" });
+    if (res.ok) {
+      const { token } = await res.json();
+      if (token) {
+        formTokenInput.value = token;
+      }
+    }
+  } catch {
+    // Handled gracefully if missing at submit time
   }
 }
 
@@ -42,25 +67,31 @@ window.onTurnstileSuccess = () => {
 
 window.onTurnstileExpired = () => {
   if (submitBtn) submitBtn.disabled = true;
-  showStatus('error', 'Security verification expired. Please verify again.');
+  showStatus("error", "Security verification expired. Please verify again.");
   resetTurnstileWidget();
 };
 
 window.onTurnstileError = () => {
   if (submitBtn) submitBtn.disabled = true;
-  showStatus('error', 'Security widget failed to load. Please refresh or disable strict blockers.');
+  showStatus(
+    "error",
+    "Security widget failed to load. Please refresh or disable strict blockers.",
+  );
 };
 
 // Handle non-JS redirect fallback query params (?status=success / ?status=error&msg=...)
 function handleRedirectQueryParams() {
   const params = new URLSearchParams(window.location.search);
-  const status = params.get('status');
-  const msgCode = params.get('msg');
+  const status = params.get("status");
+  const msgCode = params.get("msg");
 
-  if (status === 'success') {
-    showStatus('success', 'Thank you! Your message has been sent.');
-  } else if (status === 'error') {
-    showStatus('error', FALLBACK_MESSAGES[msgCode] || 'Something went wrong. Please try again.');
+  if (status === "success") {
+    showStatus("success", "Thank you! Your message has been sent.");
+  } else if (status === "error") {
+    showStatus(
+      "error",
+      FALLBACK_MESSAGES[msgCode] || "Something went wrong. Please try again.",
+    );
   }
 
   if (status) {
@@ -70,28 +101,41 @@ function handleRedirectQueryParams() {
 
 if (form) {
   handleRedirectQueryParams();
+  refreshFormToken();
 
-  form.addEventListener('submit', async (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     clearStatus();
 
-    const formData = new FormData(form);
-    const token = formData.get('cf-turnstile-response');
+    if (formTokenInput && !formTokenInput.value) {
+      await refreshFormToken();
+      showStatus(
+        "error",
+        "Initializing form session. Please wait a few seconds and click Submit again.",
+      );
+      return;
+    }
 
-    if (!token) {
-      showStatus('error', 'Please complete the security check before submitting.');
+    const formData = new FormData(form);
+    const turnstileToken = formData.get("cf-turnstile-response");
+
+    if (!turnstileToken) {
+      showStatus(
+        "error",
+        "Please complete the security check before submitting.",
+      );
       return;
     }
 
     const originalBtnLabel = submitBtn.value;
     submitBtn.disabled = true;
-    submitBtn.value = 'Sending...';
+    submitBtn.value = "Sending...";
 
     try {
       const response = await fetch(form.action, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          Accept: 'application/json',
+          Accept: "application/json",
         },
         body: formData,
       });
@@ -104,13 +148,26 @@ if (form) {
       }
 
       if (response.ok && payload.success) {
-        showStatus('success', payload.message || 'Thank you! Your message has been sent.');
+        showStatus(
+          "success",
+          payload.message || "Thank you! Your message has been sent.",
+        );
         form.reset();
+        await refreshFormToken();
       } else {
-        showStatus('error', payload.error || 'Unable to send message. Please try again.');
+        showStatus(
+          "error",
+          payload.error || "Unable to send message. Please try again.",
+        );
+        if (payload.refreshToken) {
+          await refreshFormToken();
+        }
       }
     } catch {
-      showStatus('error', 'Network error. Please check your connection and try again.');
+      showStatus(
+        "error",
+        "Network error. Please check your connection and try again.",
+      );
     } finally {
       submitBtn.value = originalBtnLabel;
       // Always reset Turnstile after a POST so the spent token cannot be reused
