@@ -59,127 +59,39 @@ if (alvin) {
   });
 }
 
-// Contact Form Handler
-const contactForm = document.getElementById("contactForm");
-const submitBtn = document.getElementById("submitBtn");
-
-if (contactForm && submitBtn) {
-  contactForm.addEventListener("submit", async function (event) {
-    event.preventDefault();
-
-    const form = event.target;
-    const formData = new FormData(form);
-
-    if (typeof turnstile !== "undefined") {
-      const token = turnstile.getResponse();
-      if (token) {
-        formData.set("cf-turnstile-response", token);
-      }
-    }
-
-    try {
-      const response = await fetch("/api/submit", {
-        method: "POST",
-        headers: {
-          Accept: "application/json",
-        },
-        body: formData,
-      });
-
-      const result = await response.json();
-
-      if (response.ok) {
-        alert(result.message || "Message sent successfully!");
-        form.reset();
-        if (typeof turnstile !== "undefined") {
-          turnstile.reset();
-        }
-      } else {
-        alert(
-          "Error: " +
-            (result.error || "Something went wrong. Please try again."),
-        );
-        if (typeof turnstile !== "undefined") {
-          turnstile.reset();
-        }
-      }
-    } catch (error) {
-      alert(
-        "A connection error occurred. Please check your internet connection.",
-      );
-    }
-  });
-
-  submitBtn.disabled = false;
-}
-
-// Fallback Form Status Handler
-window.addEventListener("DOMContentLoaded", () => {
-  const urlParams = new URLSearchParams(window.location.search);
-  const status = urlParams.get("status");
-  const msgType = urlParams.get("msg");
-
-  if (status) {
-    showSection("contact");
-
-    const banner = document.getElementById("formStatusBanner");
-    if (banner) {
-      if (status === "success") {
-        banner.innerHTML = `<div style="background-color: #d4edda; color: #155724; padding: 10px; margin-bottom: 15px; border-radius: 4px; border: 1px solid #c3e6cb;">
-                              Thank you! Your message has been sent.
-                            </div>`;
-      } else if (status === "error") {
-        let friendlyMessage = "Something went wrong. Please try again.";
-        if (msgType === "missing_fields")
-          friendlyMessage = "Error: Missing required fields.";
-        if (msgType === "missing_token" || msgType === "verification_failed") {
-          friendlyMessage = "Security verification failed. Please try again.";
-        }
-        if (msgType === "email_failed" || msgType === "server_error") {
-          friendlyMessage = "A server error occurred. Please try again later.";
-        }
-
-        banner.innerHTML = `<div style="background-color: #f8d7da; color: #721c24; padding: 10px; margin-bottom: 15px; border-radius: 4px; border: 1px solid #f5c6cb;">
-                              ${friendlyMessage}
-                            </div>`;
-      }
-    }
-
-    const cleanUrl =
-      window.location.protocol +
-      "//" +
-      window.location.host +
-      window.location.pathname;
-    window.history.replaceState({ path: cleanUrl }, "", cleanUrl);
-  }
-});
-
-// Lazy-load Cloudflare Turnstile via IntersectionObserver or Menu Click
+// Lazy-load Cloudflare Turnstile via IntersectionObserver, Menu Click, or Redirect
 function loadTurnstile() {
   if (window.turnstileLoaded) return;
   window.turnstileLoaded = true;
 
   const script = document.createElement("script");
-  script.src =
-    "https://challenges.cloudflare.com/turnstile/v0/api.js?compat=recaptcha";
+  script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
   script.async = true;
   script.defer = true;
   document.head.appendChild(script);
 }
 
-const contactSection = document.getElementById("contact");
-if (contactSection) {
+if (contact) {
   const observer = new IntersectionObserver((entries) => {
     if (entries[0].isIntersecting) {
       loadTurnstile();
       observer.disconnect();
     }
   });
-  observer.observe(contactSection);
+  observer.observe(contact);
 }
 
 if (contactToggle) {
   contactToggle.addEventListener("click", loadTurnstile);
+}
+
+// Open Contact tab automatically if returning from a non-JS redirect (?status=...)
+const hasStatusParam = new URLSearchParams(window.location.search).has("status");
+const hasStatusBanner = Boolean(document.getElementById("formStatusBanner")?.textContent.trim());
+
+if (hasStatusParam || hasStatusBanner) {
+  showSection("contact");
+  loadTurnstile();
 }
 
 // Strict User-Interaction GTM Loading
@@ -225,10 +137,15 @@ window.addEventListener("load", () => {
   const canvas = document.getElementById("webgl-background");
   if (!canvas) return;
 
-  const gl = canvas.getContext("webgl2", { powerPreference: "low-power", preserveDrawingBuffer: false });
+  const gl = canvas.getContext("webgl2", {
+    powerPreference: "low-power",
+    preserveDrawingBuffer: false,
+  });
 
   if (!gl) {
-    console.warn("WebGL not supported or context creation failed. Triggering fallback.");
+    console.warn(
+      "WebGL not supported or context creation failed. Triggering fallback.",
+    );
     canvas.classList.add("hidden");
     document.body.classList.add("webgl-fallback");
   } else {
@@ -376,8 +293,10 @@ window.addEventListener("load", () => {
     gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
     gl.bufferData(
       gl.ARRAY_BUFFER,
-      new Float32Array([-1.0, -1.0, 1.0, -1.0, -1.0, 1.0, -1.0, 1.0, 1.0, -1.0, 1.0, 1.0]),
-      gl.STATIC_DRAW
+      new Float32Array([
+        -1.0, -1.0, 1.0, -1.0, -1.0, 1.0, -1.0, 1.0, 1.0, -1.0, 1.0, 1.0,
+      ]),
+      gl.STATIC_DRAW,
     );
 
     const positionLocation = gl.getAttribLocation(program, "position");
@@ -387,7 +306,10 @@ window.addEventListener("load", () => {
     }
 
     const resolutionLocation = gl.getUniformLocation(program, "uResolution");
-    const rotTimelinesLocation = gl.getUniformLocation(program, "uRotTimelines");
+    const rotTimelinesLocation = gl.getUniformLocation(
+      program,
+      "uRotTimelines",
+    );
     const mouseLocation = gl.getUniformLocation(program, "uMouse");
     const offsetLocation = gl.getUniformLocation(program, "uOffset");
 

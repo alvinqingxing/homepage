@@ -338,6 +338,50 @@
         color: slategray;
       }
 
+      .status-banner {
+        width: 400px;
+        box-sizing: border-box;
+        padding: 12px 16px;
+        margin-bottom: 16px;
+        border-radius: 8px;
+        font-family: "Patrick Hand", "Acme", cursive, sans-serif;
+        font-size: 1.15em;
+        line-height: 1.4;
+        letter-spacing: 0.5px;
+        text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.75);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+        animation: fadeInBanner 0.25s ease-out;
+      }
+
+      .status-banner:empty {
+        display: none;
+      }
+
+      .status-success {
+        background-color: rgba(255, 215, 0, 0.12);
+        border: 1.5px solid gold;
+        color: floralwhite;
+      }
+
+      .status-error {
+        background-color: rgba(235, 87, 87, 0.16);
+        border: 1.5px solid #ff7b7b;
+        color: #ffe3e3;
+      }
+
+      @keyframes fadeInBanner {
+        from {
+          opacity: 0;
+          transform: translateY(-4px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
       #menu {
         position: absolute;
         top: 0;
@@ -435,7 +479,8 @@
         input[type="text"],
         input[type="email"],
         select,
-        textarea {
+        textarea,
+        .status-banner {
           width: 100%;
           max-width: 320px;
         }
@@ -666,10 +711,14 @@
               <textarea id="message" name="message" required></textarea>
 
               <div
+                id="turnstileWidget"
                 class="cf-turnstile"
                 data-sitekey="0x4AAAAAADsVJbQMoTEVuxeY"
                 data-size="compact"
                 data-theme="dark"
+                data-callback="onTurnstileSuccess"
+                data-expired-callback="onTurnstileExpired"
+                data-error-callback="onTurnstileError"
               ></div>
               <input
                 type="submit"
@@ -793,6 +842,7 @@
         document.head.appendChild(fontStyle);
       });
     </script>
+    <script type="module" src="/src/contact.js"></script>
     <script defer src="/src/script.js"></script>
   </body>
 </html>
