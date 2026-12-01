@@ -64,6 +64,7 @@ window.refreshFormToken = refreshFormToken;
 
 // Global callbacks referenced by data-* attributes on #turnstileWidget
 window.onTurnstileSuccess = () => {
+  clearStatus();
   if (submitBtn) submitBtn.disabled = false;
 };
 
