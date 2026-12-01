@@ -60,6 +60,8 @@ async function refreshFormToken() {
   }
 }
 
+window.refreshFormToken = refreshFormToken;
+
 // Global callbacks referenced by data-* attributes on #turnstileWidget
 window.onTurnstileSuccess = () => {
   if (submitBtn) submitBtn.disabled = false;
@@ -101,14 +103,12 @@ function handleRedirectQueryParams() {
 
 if (form) {
   handleRedirectQueryParams();
-  refreshFormToken();
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     clearStatus();
 
     if (formTokenInput && !formTokenInput.value) {
-      await refreshFormToken();
       showStatus(
         "error",
         "Initializing form session. Please wait a few seconds and click Submit again.",

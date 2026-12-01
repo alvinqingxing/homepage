@@ -69,6 +69,7 @@ function loadTurnstile() {
   script.async = true;
   script.defer = true;
   document.head.appendChild(script);
+  window.refreshFormToken();
 }
 
 if (contact) {
@@ -86,8 +87,12 @@ if (contactToggle) {
 }
 
 // Open Contact tab automatically if returning from a non-JS redirect (?status=...)
-const hasStatusParam = new URLSearchParams(window.location.search).has("status");
-const hasStatusBanner = Boolean(document.getElementById("formStatusBanner")?.textContent.trim());
+const hasStatusParam = new URLSearchParams(window.location.search).has(
+  "status",
+);
+const hasStatusBanner = Boolean(
+  document.getElementById("formStatusBanner")?.textContent.trim(),
+);
 
 if (hasStatusParam || hasStatusBanner) {
   showSection("contact");
