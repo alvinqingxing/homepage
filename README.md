@@ -33,6 +33,7 @@ Built with vanilla web technologies and Cloudflare Pages for minimal overhead:
 ├── images/             # AVIF/WebP/JPEG images, SVG icons, and favicons
 ├── src/                # Client-side ES modules (script.js, contact.js)
 ├── _headers            # Cloudflare Pages CSP, security, and cache headers
+├── 404.html            # Custom 404 page (disables SPA 200 fallback on missing URLs)
 ├── index.html          # Main entry point with inlined critical CSS
 ├── llms.txt            # AI context guide for automated agents
 ├── robots.txt          # Crawler directives

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>404 — Page Not Found | Alvin Cheng-Hin Lim</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#262e33" />
+    <link rel="icon" href="/images/favicon.ico" sizes="any" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="/images/favicon-32x32.png"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href="/images/favicon-16x16.png"
+    />
+    <style>
+      @font-face {
+        font-family: "Acme";
+        src: url("/fonts/Acme.woff2") format("woff2");
+        font-weight: normal;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Acme", cursive, sans-serif;
+      }
+
+      body {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background-color: #262e33;
+        background-image: url("/background/shader-fallback.svg");
+        background-position: center;
+        background-size: cover;
+        background-repeat: no-repeat;
+        color: floralwhite;
+      }
+
+      main {
+        max-width: 540px;
+        width: 100%;
+        padding: 40px;
+        border-radius: 12px;
+        background: rgba(38, 46, 51, 0.85);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        text-align: center;
+      }
+
+      h1 {
+        font-size: 4em;
+        font-weight: 200;
+        color: gold;
+        text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.75);
+        line-height: 1.2;
+      }
+
+      p {
+        font-size: 1.2em;
+        margin: 20px 0 28px;
+        text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.75);
+      }
+
+      a {
+        display: inline-block;
+        color: gold;
+        text-decoration: none;
+        padding: 10px 22px;
+        border: 2px solid gold;
+        border-radius: 8px;
+        font-size: 1.1em;
+        transition: background-color 0.2s ease, color 0.2s ease,
+          border-color 0.2s ease;
+      }
+
+      a:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+        color: floralwhite;
+        border-color: floralwhite;
+      }
+
+      a:focus-visible {
+        outline: 2px solid floralwhite;
+        outline-offset: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>404</h1>
+      <p>The page you're looking for doesn't exist.</p>
+      <a href="/">Back to Homepage</a>
+    </main>
+  </body>
+</html>
