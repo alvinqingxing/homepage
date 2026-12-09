@@ -1,6 +1,8 @@
 const ALLOWED_HOSTNAMES = ["alvinlim.dev", "www.alvinlim.dev"];
+const EXPECTED_TURNSTILE_ACTION = "contact";
 const MIN_SUBMIT_MS = 3000; // Reject submissions faster than 3 seconds
 const MAX_SUBMIT_MS = 2 * 60 * 60 * 1000; // Expire form tokens after 2 hours
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function escapeHtml(str) {
   return String(str)
@@ -9,6 +11,17 @@ function escapeHtml(str) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#039;");
+}
+
+function getRequestHostname(request) {
+  const headerValue =
+    request.headers.get("Origin") || request.headers.get("Referer");
+  if (!headerValue) return "";
+  try {
+    return new URL(headerValue).hostname;
+  } catch {
+    return "";
+  }
 }
 
 function fromBase64Url(base64url) {
@@ -29,6 +42,7 @@ async function verifySignedTimestamp(token, secret) {
   if (!secret) {
     return {
       valid: false,
+      status: 500,
       code: "server_error",
       error: "Server configuration error. Please try again later.",
     };
@@ -37,6 +51,7 @@ async function verifySignedTimestamp(token, secret) {
   if (!token || typeof token !== "string") {
     return {
       valid: false,
+      status: 400,
       code: "missing_form_token",
       error: "Form security token is missing. Please refresh the page.",
       refreshToken: true,
@@ -47,6 +62,7 @@ async function verifySignedTimestamp(token, secret) {
   if (parts.length !== 2) {
     return {
       valid: false,
+      status: 400,
       code: "invalid_form_token",
       error: "Invalid form security token. Please refresh the page.",
       refreshToken: true,
@@ -58,6 +74,7 @@ async function verifySignedTimestamp(token, secret) {
   if (!Number.isFinite(issuedAt)) {
     return {
       valid: false,
+      status: 400,
       code: "invalid_form_token",
       error: "Invalid form security token. Please refresh the page.",
       refreshToken: true,
@@ -70,6 +87,7 @@ async function verifySignedTimestamp(token, secret) {
   } catch {
     return {
       valid: false,
+      status: 400,
       code: "invalid_form_token",
       error: "Invalid form security token. Please refresh the page.",
       refreshToken: true,
@@ -95,6 +113,7 @@ async function verifySignedTimestamp(token, secret) {
   if (!isValidSig) {
     return {
       valid: false,
+      status: 400,
       code: "invalid_form_token",
       error: "Invalid form security token. Please refresh the page.",
       refreshToken: true,
@@ -105,6 +124,7 @@ async function verifySignedTimestamp(token, secret) {
   if (elapsed < MIN_SUBMIT_MS) {
     return {
       valid: false,
+      status: 400,
       code: "submitted_too_fast",
       error:
         "Form submitted too quickly. Please wait a few seconds and try again.",
@@ -114,6 +134,7 @@ async function verifySignedTimestamp(token, secret) {
   if (elapsed > MAX_SUBMIT_MS) {
     return {
       valid: false,
+      status: 400,
       code: "form_token_expired",
       error: "Your form session expired. Please try submitting again.",
       refreshToken: true,
@@ -134,34 +155,35 @@ export async function onRequestPost(context) {
     if (isJsonExpected) {
       return new Response(JSON.stringify(jsonPayload), {
         status,
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store",
+        },
       });
     }
     return Response.redirect(redirectUrl, 303);
   };
 
   try {
-    // 1. Check Origin header to block cross-origin POST scripts
-    const origin = context.request.headers.get("Origin");
-    if (origin) {
-      let originHostname = "";
-      try {
-        originHostname = new URL(origin).hostname;
-      } catch {
-        originHostname = "";
-      }
-      if (!ALLOWED_HOSTNAMES.includes(originHostname)) {
-        return createResponse(
-          { error: "Invalid request origin." },
-          403,
-          `${baseUrl}?status=error&msg=invalid_origin`,
-        );
-      }
+    // 1. Require valid Origin (or Referer fallback) to block cross-origin/scripted POSTs
+    const requestHostname = getRequestHostname(context.request);
+    if (!ALLOWED_HOSTNAMES.includes(requestHostname)) {
+      return createResponse(
+        { error: "Invalid request origin." },
+        403,
+        `${baseUrl}?status=error&msg=invalid_origin`,
+      );
     }
 
     const data = await context.request.formData();
-    const name = (data.get("name") || "").toString().trim();
-    const email = (data.get("email") || "").toString().trim();
+    const name = (data.get("name") || "")
+      .toString()
+      .replace(/[\r\n]+/g, " ")
+      .trim();
+    const email = (data.get("email") || "")
+      .toString()
+      .replace(/[\r\n]+/g, "")
+      .trim();
     const message = (data.get("message") || "").toString().trim();
     const honeypot = (data.get("website") || "").toString().trim();
     const formToken = (data.get("form_token") || "").toString().trim();
@@ -187,17 +209,25 @@ export async function onRequestPost(context) {
           error: timingCheck.error,
           ...(timingCheck.refreshToken ? { refreshToken: true } : {}),
         },
-        400,
+        timingCheck.status || 400,
         `${baseUrl}?status=error&msg=${timingCheck.code}`,
       );
     }
 
-    // 4. Basic validation & length caps
+    // 4. Basic validation, email format & length caps
     if (!name || !email || !message) {
       return createResponse(
         { error: "Missing required fields." },
         400,
         `${baseUrl}?status=error&msg=missing_fields`,
+      );
+    }
+
+    if (!EMAIL_REGEX.test(email)) {
+      return createResponse(
+        { error: "Please enter a valid email address." },
+        400,
+        `${baseUrl}?status=error&msg=invalid_email`,
       );
     }
 
@@ -209,10 +239,14 @@ export async function onRequestPost(context) {
       );
     }
 
-    // 5. Content filter: block URLs and common SEO/marketing spam triggers
+    // 5. Content filter: block URLs while allowing email addresses (including subdomains)
+    const messageWithoutEmails = message.replace(
+      /\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/g,
+      "",
+    );
     const hasUrl =
-      /(https?:\/\/|www\.|(?<!@)\b[a-zA-Z0-9-]+\.(com|net|org|io|xyz|ru|cn|top|click|link)\b)/i.test(
-        message,
+      /(https?:\/\/|www\.|\b[a-zA-Z0-9-]+\.(com|net|org|io|xyz|ru|cn|top|click|link)\b)/i.test(
+        messageWithoutEmails,
       );
     if (hasUrl) {
       return createResponse(
@@ -222,9 +256,22 @@ export async function onRequestPost(context) {
       );
     }
 
-    // 6. Verify Turnstile token & hostname
+    // 6. Verify Turnstile token, action & hostname
     const turnstileSecretKey = context.env.TURNSTILE_SECRET_KEY;
-    if (!turnstileResponse) {
+    if (!turnstileSecretKey) {
+      console.error("Missing TURNSTILE_SECRET_KEY environment variable");
+      return createResponse(
+        { error: "Server configuration error. Please try again later." },
+        500,
+        `${baseUrl}?status=error&msg=server_error`,
+      );
+    }
+
+    if (
+      typeof turnstileResponse !== "string" ||
+      turnstileResponse.length === 0 ||
+      turnstileResponse.length > 2048
+    ) {
       return createResponse(
         { error: "Security verification token is missing." },
         400,
@@ -232,23 +279,42 @@ export async function onRequestPost(context) {
       );
     }
 
-    const verifyResponse = await fetch(
-      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({
-          secret: turnstileSecretKey,
-          response: turnstileResponse,
-          remoteip: context.request.headers.get("CF-Connecting-IP") || "",
-        }),
-      },
-    );
+    let verifyResult;
+    try {
+      const verifyResponse = await fetch(
+        "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          signal: AbortSignal.timeout(10_000),
+          body: new URLSearchParams({
+            secret: turnstileSecretKey,
+            response: turnstileResponse,
+            remoteip: context.request.headers.get("CF-Connecting-IP") || "",
+          }),
+        },
+      );
 
-    const verifyResult = await verifyResponse.json();
+      if (!verifyResponse.ok) {
+        throw new Error(`Turnstile siteverify HTTP ${verifyResponse.status}`);
+      }
+
+      verifyResult = await verifyResponse.json();
+    } catch (verifyErr) {
+      console.error("Turnstile verification request failed", {
+        message: verifyErr?.message,
+      });
+      return createResponse(
+        { error: "Security verification failed. Please try again." },
+        403,
+        `${baseUrl}?status=error&msg=verification_failed`,
+      );
+    }
+
     if (
       !verifyResult.success ||
-      !ALLOWED_HOSTNAMES.includes(verifyResult.hostname)
+      !ALLOWED_HOSTNAMES.includes(verifyResult.hostname) ||
+      verifyResult.action !== EXPECTED_TURNSTILE_ACTION
     ) {
       return createResponse(
         { error: "Security verification failed. Please try again." },
@@ -261,6 +327,15 @@ export async function onRequestPost(context) {
     const resendApiKey = context.env.RESEND_API_KEY;
     const toEmail = context.env.CONTACT_EMAIL;
 
+    if (!resendApiKey || !toEmail) {
+      console.error("Missing RESEND_API_KEY or CONTACT_EMAIL environment variable");
+      return createResponse(
+        { error: "Server configuration error. Please try again later." },
+        500,
+        `${baseUrl}?status=error&msg=server_error`,
+      );
+    }
+
     const safeName = escapeHtml(name);
     const safeEmail = escapeHtml(email);
     const safeMessage = escapeHtml(message).replace(/\n/g, "<br>");
@@ -271,6 +346,7 @@ export async function onRequestPost(context) {
         Authorization: `Bearer ${resendApiKey}`,
         "Content-Type": "application/json",
       },
+      signal: AbortSignal.timeout(10_000),
       body: JSON.stringify({
         from: "Website Contact Form <update@updates.alvinlim.dev>",
         to: [toEmail],
@@ -291,14 +367,19 @@ export async function onRequestPost(context) {
     }
 
     const errorText = await response.text();
+    console.error("Resend API error", {
+      status: response.status,
+      body: errorText,
+    });
     return createResponse(
-      { error: `Error sending email: ${errorText}` },
+      { error: "Could not send your message right now. Please try again later." },
       500,
       `${baseUrl}?status=error&msg=email_failed`,
     );
   } catch (err) {
+    console.error("Contact form submission error", { message: err?.message });
     return createResponse(
-      { error: `Server error: ${err.message}` },
+      { error: "A server error occurred. Please try again later." },
       500,
       `${baseUrl}?status=error&msg=server_error`,
     );

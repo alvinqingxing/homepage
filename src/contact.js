@@ -6,6 +6,7 @@ const formTokenInput = document.getElementById("formToken");
 
 const FALLBACK_MESSAGES = {
   missing_fields: "Please fill in all required fields.",
+  invalid_email: "Please enter a valid email address.",
   missing_token:
     "Security check missing. Please complete the verification widget.",
   verification_failed: "Security verification failed. Please try again.",
@@ -28,7 +29,7 @@ function showStatus(type, text) {
   if (!statusBanner) return;
   statusBanner.textContent = text;
   statusBanner.className = `status-banner status-${type}`;
-  statusBanner.setAttribute("role", "alert");
+  statusBanner.setAttribute("role", type === "error" ? "alert" : "status");
 }
 
 function clearStatus() {
@@ -45,7 +46,7 @@ function resetTurnstileWidget() {
   }
 }
 
-async function refreshFormToken() {
+export async function refreshFormToken() {
   if (!formTokenInput) return;
   try {
     const res = await fetch("/api/form-token", { cache: "no-store" });
@@ -59,8 +60,6 @@ async function refreshFormToken() {
     // Handled gracefully if missing at submit time
   }
 }
-
-window.refreshFormToken = refreshFormToken;
 
 // Global callbacks referenced by data-* attributes on #turnstileWidget
 window.onTurnstileSuccess = () => {
@@ -99,17 +98,23 @@ function handleRedirectQueryParams() {
 
   if (status) {
     window.history.replaceState({}, document.title, window.location.pathname);
+    return true;
   }
+
+  return false;
 }
 
-if (form) {
-  handleRedirectQueryParams();
+export function initContactForm() {
+  if (!form) return false;
+
+  const hadRedirectStatus = handleRedirectQueryParams();
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     clearStatus();
 
     if (formTokenInput && !formTokenInput.value) {
+      refreshFormToken();
       showStatus(
         "error",
         "Initializing form session. Please wait a few seconds and click Submit again.",
@@ -128,9 +133,11 @@ if (form) {
       return;
     }
 
-    const originalBtnLabel = submitBtn.value;
-    submitBtn.disabled = true;
-    submitBtn.value = "Sending...";
+    const originalBtnLabel = submitBtn ? submitBtn.value : "Submit";
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.value = "Sending...";
+    }
 
     try {
       const response = await fetch(form.action, {
@@ -170,9 +177,13 @@ if (form) {
         "Network error. Please check your connection and try again.",
       );
     } finally {
-      submitBtn.value = originalBtnLabel;
+      if (submitBtn) {
+        submitBtn.value = originalBtnLabel;
+      }
       // Always reset Turnstile after a POST so the spent token cannot be reused
       resetTurnstileWidget();
     }
   });
+
+  return hadRedirectStatus;
 }

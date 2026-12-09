@@ -1,38 +1,42 @@
-# 🚀 Alvin Lim's Personal Homepage
+# Alvin Lim's Personal Homepage
 
-Welcome to the repository for my personal homepage! This site serves as my lightweight digital hub to showcase my projects, professional experience, and skills.
+Welcome to the repository for my personal homepage! This site serves as a lightweight digital hub showcasing my background, books, and contact form.
 
 🌐 [alvinlim.dev](https://alvinlim.dev/)
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
-This project is built using vanilla technologies to ensure maximum performance and minimal overhead:
+Built with vanilla web technologies and Cloudflare Pages for minimal overhead:
 
-* **HTML5:** Semantic markup structure.
-* **CSS3:** Custom styles and layouts (including background video integration).
-* **JavaScript:** Vanilla JS for client-side interactions and dynamic functionality.
-
----
-
-## ✨ Features
-
-* **Vanilla & Lightweight:** Zero frameworks or heavy dependencies used, ensuring blazing-fast load times.
-* **Responsive Design:** Fully optimized for mobile, tablet, and desktop screens.
-* **Immersive Experience:** Includes background media elements like `jellyfish.mp4` for enhanced visual appeal.
+* **HTML5 & Inlined Critical CSS:** Semantic markup with responsive styling and `prefers-reduced-motion` support.
+* **Vanilla JavaScript (ES Modules):** Hash-synced section navigation, WebGL2 raymarching background shader with SVG fallback, and deferred analytics/widget loading.
+* **Cloudflare Pages Functions:** Serverless contact form API (`/api/form-token`, `/api/submit`) protected with Cloudflare Turnstile, HMAC signed timestamps, honeypot filtering, and Resend email delivery.
 
 ---
 
-## 📂 Project Structure
+## Features
+
+* **Zero Frameworks:** No runtime dependencies or build step required.
+* **Optimized Assets:** AVIF/WebP `<picture>` fallbacks, self-hosted WOFF2 fonts, and long-lived cache headers.
+* **Interactive WebGL2 Background:** Animated 3D SDF wireframe shapes with pointer proximity glow and automatic SVG fallback when WebGL2 is unavailable.
+
+---
+
+## Project Structure
 
 ```text
-├── background/         # SVG fallback for shader
-├── css/                # Stylesheets
-├── fonts/              # Font files
-├── functions/api       # API for contact form submissions
-├── images/             # Image files
-├── src/                # Javascript
-├── index.html          # Main entry point
+├── background/         # SVG fallback for WebGL2 shader
+├── fonts/              # Self-hosted WOFF2 fonts
+├── functions/api/      # Cloudflare Pages Functions (form-token, submit)
+├── images/             # AVIF/WebP/JPEG images, SVG icons, and favicons
+├── src/                # Client-side ES modules (script.js, contact.js)
+├── _headers            # Cloudflare Pages CSP, security, and cache headers
+├── index.html          # Main entry point with inlined critical CSS
 ├── llms.txt            # AI context guide for automated agents
+├── robots.txt          # Crawler directives
+├── site.webmanifest    # Web app manifest
+├── sitemap.xml         # XML sitemap
 └── README.md           # Project documentation
+```
