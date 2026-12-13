@@ -11,7 +11,7 @@ Welcome to the repository for my personal homepage! This site serves as a lightw
 Built with vanilla web technologies and Cloudflare Pages for minimal overhead:
 
 * **HTML5 & Inlined Critical CSS:** Semantic markup with responsive styling and `prefers-reduced-motion` support.
-* **Vanilla JavaScript (ES Modules):** Hash-synced section navigation, WebGL2 raymarching background shader with SVG fallback, and deferred analytics/widget loading.
+* **Vanilla JavaScript (ES Modules):** Hash-synced section navigation, WebGL2 billiards table background shader with SVG fallback, and deferred analytics/widget loading.
 * **Cloudflare Pages Functions:** Serverless contact form API (`/api/form-token`, `/api/submit`) protected with Cloudflare Turnstile, HMAC signed timestamps, honeypot filtering, and Resend email delivery.
 
 ---
@@ -20,7 +20,7 @@ Built with vanilla web technologies and Cloudflare Pages for minimal overhead:
 
 * **Zero Frameworks:** No runtime dependencies or build step required.
 * **Optimized Assets:** AVIF/WebP `<picture>` fallbacks, self-hosted WOFF2 fonts, and long-lived cache headers.
-* **Interactive WebGL2 Background:** Animated 3D SDF wireframe shapes with pointer proximity glow and automatic SVG fallback when WebGL2 is unavailable.
+* **Interactive WebGL2 Background:** Procedural green billiards felt with 6 numbered billiards balls (cue, solids, and stripes), 3D rolling, elastic ball-to-ball and screen-edge collisions, subtle pointer nudging, and automatic SVG fallback when WebGL2 is unavailable.
 
 ---
 
@@ -31,7 +31,7 @@ Built with vanilla web technologies and Cloudflare Pages for minimal overhead:
 ├── fonts/              # Self-hosted WOFF2 fonts
 ├── functions/api/      # Cloudflare Pages Functions (form-token, submit)
 ├── images/             # AVIF/WebP/JPEG images, SVG icons, and favicons
-├── src/                # Client-side ES modules (script.js, contact.js)
+├── src/                # Client-side ES modules (script.js, billiards.js, contact.js)
 ├── _headers            # CSP, security, and cache headers
 ├── 404.html            # Custom 404 page
 ├── index.html          # Main entry point with inlined critical CSS

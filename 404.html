@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>404 — Page Not Found | Alvin Cheng-Hin Lim</title>
     <meta name="robots" content="noindex" />
-    <meta name="theme-color" content="#262e33" />
+    <meta name="theme-color" content="#0f3d26" />
     <link rel="icon" href="/images/favicon.ico" sizes="any" />
     <link
       rel="icon"
@@ -21,9 +21,25 @@
     />
     <style>
       @font-face {
-        font-family: "Acme";
-        src: url("/fonts/Acme.woff2") format("woff2");
-        font-weight: normal;
+        font-family: "Playfair Display";
+        src: url("/fonts/PlayfairDisplay-Bold.woff2") format("woff2");
+        font-weight: 700;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      @font-face {
+        font-family: "Cinzel";
+        src: url("/fonts/Cinzel-SemiBold.woff2") format("woff2");
+        font-weight: 600;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      @font-face {
+        font-family: "Source Sans 3";
+        src: url("/fonts/SourceSans3-Regular.woff2") format("woff2");
+        font-weight: 400;
         font-style: normal;
         font-display: swap;
       }
@@ -32,7 +48,8 @@
         margin: 0;
         padding: 0;
         box-sizing: border-box;
-        font-family: "Acme", cursive, sans-serif;
+        font-family: "Source Sans 3", system-ui, -apple-system, "Segoe UI",
+          sans-serif;
       }
 
       body {
@@ -40,7 +57,7 @@
         display: grid;
         place-items: center;
         padding: 24px;
-        background-color: #262e33;
+        background-color: #0f3d26;
         background-image: url("/background/shader-fallback.svg");
         background-position: center;
         background-size: cover;
@@ -53,22 +70,24 @@
         width: 100%;
         padding: 40px;
         border-radius: 12px;
-        background: rgba(38, 46, 51, 0.85);
+        background: rgba(10, 42, 26, 0.85);
         backdrop-filter: blur(4px);
         -webkit-backdrop-filter: blur(4px);
         text-align: center;
       }
 
       h1 {
+        font-family: "Playfair Display", Georgia, serif;
         font-size: 4em;
-        font-weight: 200;
+        font-weight: 700;
         color: gold;
         text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.75);
         line-height: 1.2;
       }
 
       p {
-        font-size: 1.2em;
+        font-size: 1.15em;
+        line-height: 1.6;
         margin: 20px 0 28px;
         text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.75);
       }
@@ -76,11 +95,15 @@
       a {
         display: inline-block;
         color: gold;
+        font-family: "Cinzel", Georgia, serif;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
         text-decoration: none;
-        padding: 10px 22px;
+        padding: 11px 24px;
         border: 2px solid gold;
         border-radius: 8px;
-        font-size: 1.1em;
+        font-size: 0.95em;
         transition: background-color 0.2s ease, color 0.2s ease,
           border-color 0.2s ease;
       }
