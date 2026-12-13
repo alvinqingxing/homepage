@@ -31,21 +31,21 @@
 
     <link
       rel="preload"
-      href="/fonts/PlayfairDisplay-Bold.woff2"
+      href="/fonts/Limelight-Regular.woff2"
       as="font"
       type="font/woff2"
       crossorigin
     />
     <link
       rel="preload"
-      href="/fonts/Cinzel-SemiBold.woff2"
+      href="/fonts/JosefinSans-SemiBold.woff2"
       as="font"
       type="font/woff2"
       crossorigin
     />
     <link
       rel="preload"
-      href="/fonts/SourceSans3-Regular.woff2"
+      href="/fonts/Inter-Regular.woff2"
       as="font"
       type="font/woff2"
       crossorigin
@@ -79,8 +79,7 @@
         margin: 0;
         padding: 0;
         box-sizing: border-box;
-        font-family: "Source Sans 3", system-ui, -apple-system, "Segoe UI",
-          sans-serif;
+        font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
       }
 
       body {
@@ -107,42 +106,42 @@
       }
 
       @font-face {
-        font-family: "Playfair Display";
-        src: url("/fonts/PlayfairDisplay-Bold.woff2") format("woff2");
-        font-weight: 700;
-        font-style: normal;
-        font-display: swap;
-      }
-
-      @font-face {
-        font-family: "Cinzel";
-        src: url("/fonts/Cinzel-SemiBold.woff2") format("woff2");
-        font-weight: 600;
-        font-style: normal;
-        font-display: swap;
-      }
-
-      @font-face {
-        font-family: "Source Sans 3";
-        src: url("/fonts/SourceSans3-Regular.woff2") format("woff2");
+        font-family: "Limelight";
+        src: url("/fonts/Limelight-Regular.woff2") format("woff2");
         font-weight: 400;
         font-style: normal;
         font-display: swap;
       }
 
       @font-face {
-        font-family: "Source Sans 3";
-        src: url("/fonts/SourceSans3-SemiBold.woff2") format("woff2");
+        font-family: "Josefin Sans";
+        src: url("/fonts/JosefinSans-SemiBold.woff2") format("woff2");
+        font-weight: 600;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      @font-face {
+        font-family: "Inter";
+        src: url("/fonts/Inter-Regular.woff2") format("woff2");
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      @font-face {
+        font-family: "Inter";
+        src: url("/fonts/Inter-SemiBold.woff2") format("woff2");
         font-weight: 600;
         font-style: normal;
         font-display: swap;
       }
 
       h1 {
-        font-family: "Playfair Display", Georgia, serif;
-        font-size: 3.6em;
-        font-weight: 700;
-        letter-spacing: 0.01em;
+        font-family: "Limelight", Georgia, serif;
+        font-size: 3.3em;
+        font-weight: 400;
+        letter-spacing: 0.03em;
         color: gold;
         text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.75);
         opacity: 1;
@@ -150,8 +149,8 @@
       }
 
       p {
-        font-size: 1.15em;
-        line-height: 1.65;
+        font-size: 1.08em;
+        line-height: 1.68;
         color: floralwhite;
         text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.75);
         opacity: 1;
@@ -346,9 +345,9 @@
         border-radius: 4px;
         border: 1px solid rgb(255 255 255 / 0.15);
         box-sizing: border-box;
-        font-size: 1.05em;
-        line-height: 1.45;
-        font-family: "Source Sans 3", system-ui, sans-serif;
+        font-size: 1em;
+        line-height: 1.5;
+        font-family: "Inter", system-ui, sans-serif;
         color: whitesmoke;
         background-color: rgb(14 54 34 / 0.62);
         margin-top: 6px;
@@ -376,18 +375,18 @@
       .submit {
         color: gold;
         background-color: transparent;
-        font-family: "Cinzel", Georgia, serif;
+        font-family: "Josefin Sans", system-ui, sans-serif;
         font-weight: 600;
-        font-size: 0.95em;
+        font-size: 0.92em;
         text-transform: uppercase;
-        padding: 11px 24px;
+        padding: 12px 26px;
         border: 2px solid gold;
         border-radius: 8px;
         cursor: pointer;
         transition: all 0.3s ease;
         margin-top: 15px;
         opacity: 0.9;
-        letter-spacing: 0.14em;
+        letter-spacing: 0.18em;
       }
 
       .submit:hover:not(:disabled) {
@@ -414,8 +413,8 @@
         padding: 12px 16px;
         margin-bottom: 16px;
         border-radius: 8px;
-        font-family: "Source Sans 3", system-ui, sans-serif;
-        font-size: 1.05em;
+        font-family: "Inter", system-ui, sans-serif;
+        font-size: 0.98em;
         font-weight: 600;
         line-height: 1.45;
         letter-spacing: 0.01em;
@@ -472,10 +471,10 @@
         padding: 0.8em 1em;
         list-style: none;
         text-decoration: none;
-        font-family: "Cinzel", Georgia, serif;
+        font-family: "Josefin Sans", system-ui, sans-serif;
         font-weight: 600;
-        font-size: 1.25em;
-        letter-spacing: 0.14em;
+        font-size: 1.15em;
+        letter-spacing: 0.2em;
         text-transform: uppercase;
         color: gold;
         opacity: 0.88;
@@ -496,6 +495,9 @@
         border: none;
         font-family: inherit;
         font-size: inherit;
+        font-weight: inherit;
+        letter-spacing: inherit;
+        text-transform: inherit;
         color: inherit;
         cursor: pointer;
         padding: 0;
@@ -569,11 +571,11 @@
 
         #menu ul li {
           padding: 0.5em 0.7em;
-          font-size: 1.05em;
+          font-size: 1em;
         }
 
         #text h1 {
-          font-size: 2.3em;
+          font-size: 2.15em;
         }
 
         #wrapper {
