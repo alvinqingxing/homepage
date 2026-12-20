@@ -97,7 +97,7 @@ body {
 
 body.webgl-fallback {
   background-color: var(--bg-deep);
-  background-image: url("/background/shader-fallback.svg?v=2");
+  background-image: url("/background/shader-fallback.svg?v=3");
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
