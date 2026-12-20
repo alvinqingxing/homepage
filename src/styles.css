@@ -35,11 +35,11 @@
   color-scheme: dark;
 
   --bg-deep: #070d19;
-  --surface-top: rgba(15, 31, 58, 0.78);
-  --surface-bottom: rgba(8, 16, 32, 0.74);
+  --surface-top: rgba(15, 31, 58, 0.38);
+  --surface-bottom: rgba(8, 16, 32, 0.32);
   --surface-nav: rgba(8, 17, 34, 0.8);
-  --surface-input: rgba(6, 13, 26, 0.72);
-  --surface-input-focus: rgba(11, 24, 46, 0.9);
+  --surface-input: rgba(6, 13, 26, 0.45);
+  --surface-input-focus: rgba(11, 24, 46, 0.68);
 
   --border-subtle: rgba(229, 185, 99, 0.22);
   --border-strong: rgba(246, 215, 148, 0.55);
@@ -257,8 +257,8 @@ a:hover {
   );
   border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-card);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
 }
 
 .section-card::before {
@@ -459,7 +459,7 @@ h2.display-heading::after {
   min-height: 4.75rem;
   padding: 0.85rem 1.1rem;
   border-radius: 0.95rem;
-  background: rgba(7, 15, 30, 0.66);
+  background: rgba(7, 15, 30, 0.36);
   border: 1px solid rgba(229, 185, 99, 0.24);
   box-shadow: 0 10px 24px rgba(2, 6, 16, 0.45),
     inset 0 1px 0 rgba(246, 215, 148, 0.1);
@@ -693,10 +693,10 @@ h2.display-heading::after {
   gap: 1rem;
   padding: 1rem 1.25rem;
   border-radius: var(--radius-card);
-  background: rgba(8, 17, 34, 0.68);
+  background: rgba(8, 17, 34, 0.36);
   border: 1px solid rgba(229, 185, 99, 0.16);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
 }
 
 #social {
@@ -790,7 +790,7 @@ h2.display-heading::after {
   .game-card:hover {
     transform: translateY(-4px);
     border-color: var(--accent);
-    background-color: rgba(14, 29, 54, 0.82);
+    background-color: rgba(14, 29, 54, 0.56);
     box-shadow: 0 16px 32px rgba(2, 6, 16, 0.62),
       0 0 20px rgba(229, 185, 99, 0.14);
   }
