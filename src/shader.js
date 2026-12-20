@@ -117,7 +117,6 @@ const FRAGMENT_SHADER_SOURCE = `#version 300 es
     vec2 uv = gl_FragCoord.xy / max(uResolution, vec2(1.0));
     // Aspect-corrected sky coordinates: y in [-1, 1], x in [-aspect, aspect]
     vec2 p = (gl_FragCoord.xy - 0.5 * uResolution) / max(0.5 * uResolution.y, 1.0);
-    float px = 2.0 / max(uResolution.y, 1.0);
 
     // 1. Nocturnal sky dome gradient (deep zenith -> twilight navy -> subtle dusk horizon)
     float skyY = clamp(uv.y - uScroll * 0.08, 0.0, 1.0);
@@ -130,44 +129,15 @@ const FRAGMENT_SHADER_SOURCE = `#version 300 es
     sky = mix(sky, colZenith, smoothstep(0.42, 1.0, skyY));
     sky += colDuskRim * exp(-pow(skyY * 3.8, 2.0)) * (0.28 + 0.18 * uScroll);
 
-    // 2. Analytic waxing crescent moon positioned clear of the centered cards on desktop
-    float moonX = (aspect > 1.05) ? min(aspect * 0.74, 1.28) : (aspect * 0.56);
-    float moonY = mix(0.60, 0.36, uScroll);
-    vec2 moonPos = vec2(moonX, moonY) - uParallax * 0.035;
-
-    vec2 toMoon = p - moonPos;
-    float moonDist = length(toMoon);
-    float moonRadius = (aspect > 1.05) ? 0.115 : 0.105;
-
-    // Soft layered atmospheric lunar corona
-    float haloTight = exp(-moonDist * 4.8) * 0.42;
-    float haloWide  = exp(-moonDist * 1.45) * 0.20;
-    vec3 moonGlowCol = vec3(0.95, 0.85, 0.65);
-    vec3 haloCoolCol = vec3(0.32, 0.52, 0.82);
-    sky += moonGlowCol * haloTight + haloCoolCol * haloWide;
-
-    // Crescent disc (lit outer circle minus offset shadow circle) + faint earthshine
-    float discMask = 1.0 - smoothstep(moonRadius - px * 1.6, moonRadius + px * 1.6, moonDist);
-    vec2 shadowCenter = vec2(-moonRadius * 0.46, moonRadius * 0.16);
-    float shadowDist = length(toMoon - shadowCenter);
-    float shadowCut = smoothstep(moonRadius * 0.90 - px * 2.0, moonRadius * 0.90 + px * 2.0, shadowDist);
-    float crescentMask = discMask * shadowCut;
-
-    // Subtle lunar surface texture on the lit crescent & natural dark-side occlusion
-    float maria = valueNoise(toMoon * 24.0 + vec2(2.3, 1.7)) * 0.12;
-    vec3 litMoon = vec3(0.99, 0.94, 0.82) * (0.94 + maria);
-    vec3 darkMoon = mix(colZenith, vec3(0.055, 0.095, 0.175), 0.35);
-
-    // 3. Multi-layer twinkling starfield (dimmed near the moon's glare & horizon)
+    // 2. Multi-layer twinkling starfield (fading naturally near the horizon)
     vec2 starP = p - uParallax * 0.018 + vec2(0.0, uScroll * 0.12);
-    float horizonFade = smoothstep(0.04, 0.38, uv.y);
-    float moonGlareFade = smoothstep(moonRadius * 1.35, moonRadius * 4.5, moonDist);
+    float horizonFade = smoothstep(0.04, 0.36, uv.y);
 
     vec3 stars = vec3(0.0);
     stars += starLayer(starP, 7.5,  0.22, uTime, 11.3) * 1.0;
     stars += starLayer(starP, 14.0, 0.28, uTime, 47.9) * 0.72;
     stars += starLayer(starP, 24.0, 0.32, uTime, 83.1) * 0.44;
-    stars *= horizonFade * mix(0.2, 1.0, moonGlareFade);
+    stars *= horizonFade;
 
     // Subtle occasional shooting star high in the sky (every ~14s)
     float meteorCycle = mod(uTime, 14.0);
@@ -189,38 +159,31 @@ const FRAGMENT_SHADER_SOURCE = `#version 300 es
     }
 
     vec3 color = sky + stars;
-    color = mix(color, darkMoon, discMask * (1.0 - shadowCut) * 0.78);
-    color = mix(color, litMoon, crescentMask);
 
-    // 4. High wispy cirrus clouds (distant layer)
+    // 3. High wispy cirrus clouds (distant layer)
     vec2 cirrusUV = p * 1.15 - uParallax * 0.045 + vec2(0.0, uScroll * 0.16);
     float cirrusMask = smoothstep(-0.35, 0.85, p.y) * (1.0 - smoothstep(0.88, 1.15, p.y));
     float cirrus = sampleCirrus(cirrusUV, uTime) * cirrusMask;
-    float cirrusMoonLight = exp(-moonDist * 1.35);
-    vec3 cirrusCol = mix(vec3(0.14, 0.24, 0.42), vec3(0.76, 0.72, 0.64), cirrusMoonLight * 0.62);
-    color = mix(color, cirrusCol, cirrus * 0.42);
+    vec3 cirrusCol = vec3(0.18, 0.29, 0.48);
+    color = mix(color, cirrusCol, cirrus * 0.38);
 
-    // 5. Lower sculpted cumulus cloud deck with directional moonlit silver-lining
+    // 4. Lower sculpted cumulus cloud deck with soft ambient starlight rim-lighting
     vec2 cloudP = p - uParallax * 0.095 + vec2(0.0, uScroll * 0.28);
-    // Concentrate main cloud banks across the lower-to-mid sky with gentle upper drift
     float deckEnvelope = smoothstep(0.95, -0.25, p.y) * 0.85 + 0.22;
     float d0 = sampleCloudBank(cloudP * 1.25 + vec2(0.0, 0.35), uTime) * deckEnvelope;
 
-    // Directional lighting sample stepped toward the moon
-    vec2 toMoonDir = normalize(moonPos - p + vec2(1e-4));
-    float dLight = sampleCloudBank((cloudP + toMoonDir * 0.065) * 1.25 + vec2(0.0, 0.35), uTime) * deckEnvelope;
-    float rimLight = clamp((d0 - dLight) * 2.4 + 0.22, 0.0, 1.0);
-
-    // Forward-scattering lunar silver/champagne glow on clouds near the moon
-    float moonScatter = exp(-moonDist * 1.65);
+    // Subtle upper-sky directional rim lighting across cloud ridges
+    vec2 skyLightDir = normalize(vec2(0.45, 0.88));
+    float dLight = sampleCloudBank((cloudP + skyLightDir * 0.065) * 1.25 + vec2(0.0, 0.35), uTime) * deckEnvelope;
+    float rimLight = clamp((d0 - dLight) * 2.3 + 0.20, 0.0, 1.0);
     float cloudEdgeGlow = smoothstep(0.05, 0.42, d0) * (1.0 - smoothstep(0.42, 0.92, d0));
 
-    vec3 cloudDark  = vec3(0.032, 0.062, 0.125);
-    vec3 cloudMid   = vec3(0.105, 0.188, 0.335);
-    vec3 cloudRim   = mix(vec3(0.44, 0.60, 0.82), vec3(0.94, 0.82, 0.58), 0.35 + 0.55 * moonScatter);
+    vec3 cloudDark = vec3(0.030, 0.058, 0.120);
+    vec3 cloudMid  = vec3(0.105, 0.185, 0.330);
+    vec3 cloudRim  = vec3(0.48, 0.62, 0.82);
 
     vec3 cloudCol = mix(cloudDark, cloudMid, rimLight * 0.82);
-    cloudCol += cloudRim * (rimLight * 0.32 + cloudEdgeGlow * (0.28 + 0.55 * moonScatter));
+    cloudCol += cloudRim * (rimLight * 0.28 + cloudEdgeGlow * 0.26);
 
     float cloudAlpha = clamp(d0 * 0.86, 0.0, 0.88);
     color = mix(color, cloudCol, cloudAlpha);
@@ -229,7 +192,7 @@ const FRAGMENT_SHADER_SOURCE = `#version 300 es
     vec2 lowCloudP = p * 1.55 - uParallax * 0.14 + vec2(-uTime * 0.034, uScroll * 0.38 + 1.8);
     float lowMask = smoothstep(-0.15, -1.02, p.y);
     float lowDensity = smoothstep(0.42, 0.78, fbm4(lowCloudP * vec2(0.75, 1.4))) * lowMask;
-    vec3 lowCol = mix(vec3(0.028, 0.056, 0.115), vec3(0.16, 0.26, 0.42), 0.45 + 0.4 * moonScatter);
+    vec3 lowCol = mix(vec3(0.028, 0.056, 0.115), vec3(0.15, 0.24, 0.40), 0.48);
     color = mix(color, lowCol, lowDensity * 0.65);
 
     // Gentle dithering to prevent 8-bit sky gradient banding

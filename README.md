@@ -11,7 +11,7 @@ Welcome to the repository for my personal homepage! This site serves as a lightw
 Built with vanilla web technologies and Cloudflare Pages for minimal overhead:
 
 * **HTML5 & Mobile-First CSS:** Semantic single-page layout (`src/styles.css`) using container queries, fluid typography, safe-area insets, and `prefers-reduced-motion` support.
-* **Vanilla JavaScript (ES Modules):** Sticky navigation scroll-spy, WebGL2 moonlit night sky & drifting clouds background shader with SVG fallback, and deferred analytics/widget loading.
+* **Vanilla JavaScript (ES Modules):** Sticky navigation scroll-spy, WebGL2 starry night sky & drifting clouds background shader with SVG fallback, and deferred analytics/widget loading.
 * **Cloudflare Pages Functions:** Serverless contact form API (`/api/form-token`, `/api/submit`) protected with Cloudflare Turnstile, HMAC signed timestamps, honeypot filtering, and Resend email delivery.
 
 ---
@@ -20,7 +20,7 @@ Built with vanilla web technologies and Cloudflare Pages for minimal overhead:
 
 * **Zero Frameworks:** No runtime dependencies or build step required.
 * **Optimized Assets:** AVIF/WebP `<picture>` fallbacks, self-hosted WOFF2 fonts, CSS `mask-image` vector icons, and long-lived cache headers.
-* **Interactive WebGL2 Background:** Procedural moonlit night sky with a multi-layer twinkling starfield, crescent moon corona, occasional shooting star, sculpted drifting clouds with directional moonlit rim lighting, pointer/scroll parallax, adaptive mobile DPR, and automatic SVG fallback when WebGL2 is unavailable.
+* **Interactive WebGL2 Background:** Procedural starry night sky with a multi-layer twinkling starfield, occasional shooting star, sculpted drifting clouds with soft rim lighting, pointer/scroll parallax, adaptive mobile DPR, and automatic SVG fallback when WebGL2 is unavailable.
 
 ---
 
