@@ -10,8 +10,8 @@ Welcome to the repository for my personal homepage! This site serves as a lightw
 
 Built with vanilla web technologies and Cloudflare Pages for minimal overhead:
 
-* **HTML5 & Inlined Critical CSS:** Semantic markup with responsive styling and `prefers-reduced-motion` support.
-* **Vanilla JavaScript (ES Modules):** Hash-synced section navigation, WebGL2 billiards table background shader with SVG fallback, and deferred analytics/widget loading.
+* **HTML5 & Mobile-First CSS:** Semantic single-page layout (`src/styles.css`) using container queries, fluid typography, safe-area insets, and `prefers-reduced-motion` support.
+* **Vanilla JavaScript (ES Modules):** Sticky navigation scroll-spy, WebGL2 twilight silk & topographic contours background shader with SVG fallback, and deferred analytics/widget loading.
 * **Cloudflare Pages Functions:** Serverless contact form API (`/api/form-token`, `/api/submit`) protected with Cloudflare Turnstile, HMAC signed timestamps, honeypot filtering, and Resend email delivery.
 
 ---
@@ -19,8 +19,8 @@ Built with vanilla web technologies and Cloudflare Pages for minimal overhead:
 ## Features
 
 * **Zero Frameworks:** No runtime dependencies or build step required.
-* **Optimized Assets:** AVIF/WebP `<picture>` fallbacks, self-hosted WOFF2 fonts, and long-lived cache headers.
-* **Interactive WebGL2 Background:** Procedural green billiards felt with 6 numbered billiards balls (cue, solids, and stripes), 3D rolling, elastic ball-to-ball and screen-edge collisions, subtle pointer nudging, and automatic SVG fallback when WebGL2 is unavailable.
+* **Optimized Assets:** AVIF/WebP `<picture>` fallbacks, self-hosted WOFF2 fonts, CSS `mask-image` vector icons, and long-lived cache headers.
+* **Interactive WebGL2 Background:** Procedural indigo twilight silk waves with warm dusk caustic highlights, delicate gilded topographic contour lines, pointer ripples, scroll-linked lighting, adaptive mobile DPR, and automatic SVG fallback when WebGL2 is unavailable.
 
 ---
 
@@ -31,10 +31,10 @@ Built with vanilla web technologies and Cloudflare Pages for minimal overhead:
 ├── fonts/              # Self-hosted WOFF2 fonts
 ├── functions/api/      # Cloudflare Pages Functions (form-token, submit)
 ├── images/             # AVIF/WebP/JPEG images, SVG icons, and favicons
-├── src/                # Client-side ES modules (script.js, billiards.js, contact.js)
+├── src/                # Client-side styles & ES modules (styles.css, script.js, shader.js, contact.js)
 ├── _headers            # CSP, security, and cache headers
 ├── 404.html            # Custom 404 page
-├── index.html          # Main entry point with inlined critical CSS
+├── index.html          # Main entry point
 ├── llms.txt            # AI context guide for automated agents
 ├── robots.txt          # Crawler directives
 ├── site.webmanifest    # Web app manifest

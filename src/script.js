@@ -1,5 +1,5 @@
 import { initContactForm, refreshFormToken } from "./contact.js";
-import { initBilliardsBackground } from "./billiards.js";
+import { initTwilightBackground } from "./shader.js";
 
 const prefersReducedMotion = window.matchMedia(
   "(prefers-reduced-motion: reduce)",
@@ -13,22 +13,13 @@ function onWindowLoad(callback) {
   }
 }
 
-// Initialize Menu Elements
-const about = document.getElementById("about");
-const publications = document.getElementById("publications");
-const contact = document.getElementById("contact");
+const sectionList = [
+  { key: "about", el: document.getElementById("about"), nav: document.getElementById("aboutMenuItem") },
+  { key: "publications", el: document.getElementById("publications"), nav: document.getElementById("publicationsMenuItem") },
+  { key: "contact", el: document.getElementById("contact"), nav: document.getElementById("contactMenuItem") },
+].filter((item) => item.el && item.nav);
 
-const aboutToggle = document.getElementById("aboutMenuItem");
-const publicationsToggle = document.getElementById("publicationsMenuItem");
-const contactToggle = document.getElementById("contactMenuItem");
-
-// Dynamic Section & Navigation Mapping
-const sections = { about, publications, contact };
-const navButtons = {
-  about: aboutToggle,
-  publications: publicationsToggle,
-  contact: contactToggle,
-};
+const contactEl = document.getElementById("contact");
 
 let turnstileLoaded = false;
 let contactObserver = null;
@@ -50,94 +41,127 @@ function loadTurnstile() {
   refreshFormToken();
 }
 
-function showSection(requestedKey, { updateHash = true } = {}) {
-  const activeKey = Object.hasOwn(sections, requestedKey)
-    ? requestedKey
-    : "about";
+let activeKey = "about";
 
-  Object.keys(sections).forEach((key) => {
-    const sectionEl = sections[key];
-    const btnEl = navButtons[key];
-    const isActive = key === activeKey;
+function setActiveNav(nextKey) {
+  if (nextKey === activeKey) return;
+  activeKey = nextKey;
 
-    if (sectionEl) {
-      sectionEl.hidden = !isActive;
-    }
-
-    if (btnEl) {
-      if (isActive) {
-        btnEl.setAttribute("aria-current", "page");
-      } else {
-        btnEl.removeAttribute("aria-current");
-      }
+  sectionList.forEach(({ key, nav }) => {
+    if (key === activeKey) {
+      nav.setAttribute("aria-current", "location");
+    } else {
+      nav.removeAttribute("aria-current");
     }
   });
+}
 
-  if (activeKey === "contact") {
-    loadTurnstile();
+function updateActiveSectionFromScroll() {
+  if (sectionList.length === 0) return;
+
+  const atBottom =
+    window.scrollY + window.innerHeight >=
+    document.documentElement.scrollHeight - 24;
+  if (atBottom) {
+    setActiveNav(sectionList[sectionList.length - 1].key);
+    return;
   }
 
-  if (updateHash) {
-    const targetUrl =
-      activeKey === "about" ? window.location.pathname : `#${activeKey}`;
-    const currentHash = window.location.hash;
-    const desiredHash = activeKey === "about" ? "" : `#${activeKey}`;
-    if (currentHash !== desiredHash) {
-      window.history.pushState(null, "", targetUrl);
+  const anchorOffset = Math.min(window.innerHeight * 0.35, 220);
+  let currentKey = sectionList[0].key;
+
+  for (const { key, el } of sectionList) {
+    if (el.getBoundingClientRect().top <= anchorOffset) {
+      currentKey = key;
     }
   }
+
+  setActiveNav(currentKey);
 }
+
+let scrollSpyRaf = null;
+function scheduleScrollSpy() {
+  if (scrollSpyRaf !== null) return;
+  scrollSpyRaf = requestAnimationFrame(() => {
+    scrollSpyRaf = null;
+    updateActiveSectionFromScroll();
+  });
+}
+
+window.addEventListener("scroll", scheduleScrollSpy, { passive: true });
+window.addEventListener("resize", scheduleScrollSpy, { passive: true });
+
+sectionList.forEach(({ key, nav }) => {
+  nav.addEventListener("click", () => {
+    setActiveNav(key);
+    if (key === "contact") {
+      loadTurnstile();
+    }
+  });
+});
 
 // Initialize contact form first so any ?status=... redirect param is processed
 const hadRedirectStatus = initContactForm();
 
-// Determine Initial Section (redirect status > URL hash > default "about")
-const initialHashKey = window.location.hash.slice(1);
-if (hadRedirectStatus) {
-  showSection("contact", { updateHash: false });
-} else if (Object.hasOwn(sections, initialHashKey)) {
-  showSection(initialHashKey, { updateHash: false });
+if (hadRedirectStatus && contactEl) {
+  loadTurnstile();
+  setActiveNav("contact");
+  contactEl.scrollIntoView({
+    behavior: prefersReducedMotion.matches ? "auto" : "smooth",
+  });
 } else {
-  showSection("about", { updateHash: false });
+  const initialHashKey = window.location.hash.slice(1);
+  if (initialHashKey === "contact") {
+    loadTurnstile();
+    setActiveNav("contact");
+  } else if (sectionList.some((s) => s.key === initialHashKey)) {
+    setActiveNav(initialHashKey);
+  } else {
+    updateActiveSectionFromScroll();
+  }
 }
 
-// Menu Event Listeners
-aboutToggle?.addEventListener("click", () => showSection("about"));
-publicationsToggle?.addEventListener("click", () =>
-  showSection("publications"),
-);
-contactToggle?.addEventListener("click", () => showSection("contact"));
-
-// Sync with browser Back/Forward and hash links
 window.addEventListener("hashchange", () => {
   const hashKey = window.location.hash.slice(1) || "about";
-  showSection(hashKey, { updateHash: false });
-});
-
-window.addEventListener("popstate", () => {
-  const hashKey = window.location.hash.slice(1) || "about";
-  showSection(hashKey, { updateHash: false });
-});
-
-// Lazy-load Turnstile if the contact section ever enters the viewport
-if (contact && !turnstileLoaded) {
-  contactObserver = new IntersectionObserver((entries) => {
-    if (entries[0].isIntersecting) {
+  if (sectionList.some((s) => s.key === hashKey)) {
+    setActiveNav(hashKey);
+    if (hashKey === "contact") {
       loadTurnstile();
     }
-  });
-  contactObserver.observe(contact);
+  }
+});
+
+// Lazy-load Turnstile as the visitor approaches the contact section
+if (contactEl && !turnstileLoaded) {
+  contactObserver = new IntersectionObserver(
+    (entries) => {
+      if (entries[0].isIntersecting) {
+        loadTurnstile();
+      }
+    },
+    { rootMargin: "220px 0px" },
+  );
+  contactObserver.observe(contactEl);
 }
 
-// Boop Animation
+// Portrait Boop Animation (desktop hover + mobile tap)
 const alvin = document.getElementById("alvin");
 
+function triggerBoop() {
+  if (!alvin || prefersReducedMotion.matches) return;
+  alvin.classList.remove("boop");
+  void alvin.offsetWidth;
+  alvin.classList.add("boop");
+}
+
 if (alvin) {
-  alvin.addEventListener("pointerenter", () => {
-    if (!prefersReducedMotion.matches) {
-      alvin.classList.add("boop");
+  alvin.addEventListener("pointerenter", (event) => {
+    if (event.pointerType !== "touch") {
+      triggerBoop();
     }
   });
+
+  alvin.addEventListener("click", triggerBoop);
 
   alvin.addEventListener("animationend", () => {
     alvin.classList.remove("boop");
@@ -164,7 +188,6 @@ function loadGTM() {
   document.head.appendChild(script);
 }
 
-// Fire GA4 only when a real user interacts with the page
 const triggerGTMEvents = [
   "pointerdown",
   "mousemove",
@@ -184,9 +207,9 @@ triggerGTMEvents.forEach((event) =>
   window.addEventListener(event, scheduleGTM, { passive: true }),
 );
 
-// WebGL2 Billiards Table Shader Background
+// WebGL2 Twilight Silk & Contours Shader Background
 onWindowLoad(() => {
-  initBilliardsBackground({
+  initTwilightBackground({
     canvas: document.getElementById("webgl-background"),
     prefersReducedMotion,
   });

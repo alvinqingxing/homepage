@@ -133,10 +133,12 @@ export function initContactForm() {
       return;
     }
 
-    const originalBtnLabel = submitBtn ? submitBtn.value : "Submit";
+    const originalBtnLabel = submitBtn
+      ? submitBtn.textContent.trim() || "Submit"
+      : "Submit";
     if (submitBtn) {
       submitBtn.disabled = true;
-      submitBtn.value = "Sending...";
+      submitBtn.textContent = "Sending...";
     }
 
     try {
@@ -178,7 +180,7 @@ export function initContactForm() {
       );
     } finally {
       if (submitBtn) {
-        submitBtn.value = originalBtnLabel;
+        submitBtn.textContent = originalBtnLabel;
       }
       // Always reset Turnstile after a POST so the spent token cannot be reused
       resetTurnstileWidget();

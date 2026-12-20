@@ -1,88 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="100%" height="100%">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" width="100%" height="100%">
   <defs>
-    <radialGradient id="feltGrad" cx="50%" cy="44%" r="65%" fx="50%" fy="44%">
-      <stop offset="0%" stop-color="#176139" />
-      <stop offset="55%" stop-color="#10492b" />
-      <stop offset="100%" stop-color="#092d1a" />
+    <radialGradient id="twilightBase" cx="68%" cy="28%" r="82%">
+      <stop offset="0%" stop-color="#173866" />
+      <stop offset="45%" stop-color="#0b1a33" />
+      <stop offset="100%" stop-color="#060c18" />
     </radialGradient>
 
-    <pattern id="feltWeave" width="6" height="6" patternUnits="userSpaceOnUse">
-      <rect width="3" height="3" fill="#ffffff" opacity="0.018" />
-      <rect x="3" y="3" width="3" height="3" fill="#000000" opacity="0.025" />
-    </pattern>
+    <radialGradient id="duskGlow" cx="76%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#e5b963" stop-opacity="0.22" />
+      <stop offset="42%" stop-color="#8f5432" stop-opacity="0.11" />
+      <stop offset="100%" stop-color="#060c18" stop-opacity="0" />
+    </radialGradient>
 
-    <filter id="ballShadow" x="-35%" y="-35%" width="180%" height="180%">
-      <feDropShadow dx="12" dy="16" stdDeviation="14" flood-color="#021109" flood-opacity="0.58" />
+    <radialGradient id="ceruleanBloom" cx="22%" cy="74%" r="54%">
+      <stop offset="0%" stop-color="#3b7dd8" stop-opacity="0.24" />
+      <stop offset="55%" stop-color="#143566" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#060c18" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="silkRibbonA" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2b63a8" stop-opacity="0.06" />
+      <stop offset="48%" stop-color="#4e8cd6" stop-opacity="0.26" />
+      <stop offset="100%" stop-color="#e5b963" stop-opacity="0.10" />
+    </linearGradient>
+
+    <linearGradient id="silkRibbonB" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e5b963" stop-opacity="0.16" />
+      <stop offset="50%" stop-color="#295b99" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#0b1c38" stop-opacity="0.04" />
+    </linearGradient>
+
+    <filter id="softBlur" x="-15%" y="-15%" width="130%" height="130%">
+      <feGaussianBlur stdDeviation="32" />
     </filter>
-
-    <radialGradient id="gloss" cx="34%" cy="28%" r="68%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.52" />
-      <stop offset="22%" stop-color="#ffffff" stop-opacity="0.14" />
-      <stop offset="68%" stop-color="#000000" stop-opacity="0.06" />
-      <stop offset="100%" stop-color="#000000" stop-opacity="0.46" />
-    </radialGradient>
-
-    <clipPath id="ballClip">
-      <circle cx="0" cy="0" r="68" />
-    </clipPath>
   </defs>
 
-  <rect width="1920" height="1080" fill="url(#feltGrad)" />
-  <rect width="1920" height="1080" fill="url(#feltWeave)" />
+  <rect width="1920" height="1080" fill="url(#twilightBase)" />
+  <rect width="1920" height="1080" fill="url(#duskGlow)" />
+  <rect width="1920" height="1080" fill="url(#ceruleanBloom)" />
 
-  <g filter="url(#ballShadow)" font-family="Arial, Helvetica, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">
-    <!-- Cue ball -->
-    <g transform="translate(420, 310)">
-      <circle r="68" fill="#f2ede0" />
-      <circle cx="-18" cy="14" r="5.5" fill="#c22020" />
-      <circle r="68" fill="url(#gloss)" />
-    </g>
+  <!-- Draped indigo & dusk silk folds -->
+  <g filter="url(#softBlur)">
+    <path
+      d="M-120,760 C240,560 540,860 940,580 C1320,310 1580,420 2040,180 L2040,520 C1600,720 1280,620 920,860 C540,1110 220,840 -120,1020 Z"
+      fill="url(#silkRibbonA)"
+    />
+    <path
+      d="M-140,260 C310,410 640,120 1080,320 C1460,490 1690,260 2060,420 L2060,640 C1660,520 1420,710 1030,520 C620,320 290,580 -140,470 Z"
+      fill="url(#silkRibbonB)"
+    />
+  </g>
 
-    <!-- 9-ball (yellow stripe) -->
-    <g transform="translate(1440, 285)">
-      <g clip-path="url(#ballClip)">
-        <circle r="68" fill="#f2ede0" />
-        <rect x="-74" y="-37" width="148" height="74" fill="#efb81c" transform="rotate(-14)" />
-      </g>
-      <circle cx="4" cy="-2" r="27" fill="#f2ede0" />
-      <text x="4" y="-3" font-size="30" fill="#141618">9</text>
-      <line x1="-6" y1="13" x2="14" y2="13" stroke="#141618" stroke-width="3" stroke-linecap="round" />
-      <circle r="68" fill="url(#gloss)" />
-    </g>
-
-    <!-- 3-ball (solid red) -->
-    <g transform="translate(1105, 560)">
-      <circle r="68" fill="#cc2424" />
-      <circle cx="10" cy="-8" r="27" fill="#f2ede0" />
-      <text x="10" y="-7" font-size="31" fill="#141618">3</text>
-      <circle r="68" fill="url(#gloss)" />
-    </g>
-
-    <!-- 10-ball (blue stripe) -->
-    <g transform="translate(1560, 730)">
-      <g clip-path="url(#ballClip)">
-        <circle r="68" fill="#f2ede0" />
-        <rect x="-74" y="-37" width="148" height="74" fill="#2158c4" transform="rotate(18)" />
-      </g>
-      <circle cx="-6" cy="-4" r="27" fill="#f2ede0" />
-      <text x="-6" y="-3" font-size="27" fill="#141618">10</text>
-      <circle r="68" fill="url(#gloss)" />
-    </g>
-
-    <!-- 5-ball (solid orange) -->
-    <g transform="translate(810, 835)">
-      <circle r="68" fill="#ea661a" />
-      <circle cx="-8" cy="-10" r="27" fill="#f2ede0" />
-      <text x="-8" y="-9" font-size="31" fill="#141618">5</text>
-      <circle r="68" fill="url(#gloss)" />
-    </g>
-
-    <!-- 8-ball (solid black) -->
-    <g transform="translate(330, 705)">
-      <circle r="68" fill="#181b1e" />
-      <circle cx="8" cy="6" r="27" fill="#f2ede0" />
-      <text x="8" y="7" font-size="31" fill="#141618">8</text>
-      <circle r="68" fill="url(#gloss)" />
-    </g>
+  <!-- Subtle topographic elevation contours -->
+  <g fill="none" stroke="#e5b963" stroke-width="1.1" opacity="0.13">
+    <path d="M-80,820 C320,640 620,860 1010,600 C1380,350 1640,420 2020,210" />
+    <path d="M-80,875 C330,695 640,910 1035,650 C1400,405 1660,470 2020,275" opacity="0.78" />
+    <path d="M-80,930 C350,750 660,960 1060,700 C1420,460 1680,520 2020,340" opacity="0.55" />
+    <path d="M-100,295 C320,420 660,155 1090,345 C1460,505 1700,285 2040,435" opacity="0.68" />
+    <path d="M-100,235 C310,360 650,95 1080,285 C1450,445 1690,225 2040,375" opacity="0.45" />
   </g>
 </svg>
