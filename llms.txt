@@ -11,10 +11,11 @@ Prior to his career in technology, Alvin worked in academia. He holds an M.A. in
 * **Cambodia and the Politics of Aesthetics** (Routledge)
 * **China and Southeast Asia in the Xi Jinping Era** (Bloomsbury / Lexington Books)
 
-## Games
+## Apps
 * [Go Dojo](https://go-dojo.org/)
 * [Big Two](https://big-two.org/)
 * [Mahjong Dojo](https://mahjong-dojo.org/)
+* [Stillness](https://mindfulnesstimer.org/)
 
 ## Online Profiles
 * [Personal Website](https://alvinlim.dev)

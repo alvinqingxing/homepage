@@ -443,16 +443,16 @@ h2.display-heading::after {
     0 0 0 2px var(--accent-bright);
 }
 
-/* Games section */
-.games-grid {
+/* Apps section */
+.apps-grid {
   display: grid;
   grid-template-columns: 1fr;
   gap: 0.9rem;
   margin-bottom: 1.35rem;
-  max-width: 36rem;
+  max-width: 40rem;
 }
 
-.game-card {
+.app-card {
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -469,20 +469,20 @@ h2.display-heading::after {
     border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.24s ease;
 }
 
-.game-emblem {
+.app-emblem {
   flex-shrink: 0;
   width: 3.35rem;
   height: 3.35rem;
   display: block;
 }
 
-.game-emblem svg {
+.app-emblem svg {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-.game-meta {
+.app-meta {
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
@@ -490,7 +490,7 @@ h2.display-heading::after {
   flex: 1;
 }
 
-.game-title {
+.app-title {
   font-family: var(--font-label);
   font-size: 1.05rem;
   font-weight: 600;
@@ -499,13 +499,14 @@ h2.display-heading::after {
   color: var(--accent-bright);
 }
 
-.game-url {
+.app-url {
   font-size: 0.88rem;
   font-weight: 400;
   color: var(--text-muted);
+  overflow-wrap: anywhere;
 }
 
-.game-arrow {
+.app-arrow {
   flex-shrink: 0;
   font-size: 1.15rem;
   line-height: 1;
@@ -513,7 +514,7 @@ h2.display-heading::after {
   transition: transform 0.2s ease, color 0.2s ease;
 }
 
-.game-card:focus-visible {
+.app-card:focus-visible {
   border-color: var(--accent-bright);
   box-shadow: 0 14px 30px rgba(2, 6, 16, 0.65),
     0 0 0 2px var(--accent-bright);
@@ -787,7 +788,7 @@ h2.display-heading::after {
       0 0 22px rgba(229, 185, 99, 0.16);
   }
 
-  .game-card:hover {
+  .app-card:hover {
     transform: translateY(-4px);
     border-color: var(--accent);
     background-color: rgba(14, 29, 54, 0.56);
@@ -795,7 +796,7 @@ h2.display-heading::after {
       0 0 20px rgba(229, 185, 99, 0.14);
   }
 
-  .game-card:hover .game-arrow {
+  .app-card:hover .app-arrow {
     color: var(--accent-bright);
     transform: translate(2px, -2px);
   }
@@ -817,8 +818,8 @@ h2.display-heading::after {
 }
 
 /* Container-responsive card enhancements */
-@container (min-width: 30rem) {
-  .games-grid {
+@container (min-width: 36rem) {
+  .apps-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.25rem;
   }

@@ -16,7 +16,7 @@ function onWindowLoad(callback) {
 const sectionList = [
   { key: "about", el: document.getElementById("about"), nav: document.getElementById("aboutMenuItem") },
   { key: "publications", el: document.getElementById("publications"), nav: document.getElementById("publicationsMenuItem") },
-  { key: "games", el: document.getElementById("games"), nav: document.getElementById("gamesMenuItem") },
+  { key: "apps", el: document.getElementById("apps"), nav: document.getElementById("appsMenuItem") },
   { key: "contact", el: document.getElementById("contact"), nav: document.getElementById("contactMenuItem") },
 ].filter((item) => item.el && item.nav);
 
