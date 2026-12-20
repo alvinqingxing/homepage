@@ -1,40 +1,89 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <radialGradient id="felt" cx="44%" cy="38%" r="68%">
-      <stop offset="0%" stop-color="#1b6e40" />
-      <stop offset="58%" stop-color="#10492b" />
-      <stop offset="100%" stop-color="#072615" />
+    <linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#040814" />
+      <stop offset="56%" stop-color="#0b1833" />
+      <stop offset="100%" stop-color="#173361" />
+    </linearGradient>
+
+    <radialGradient id="starGlow" cx="50%" cy="44%" r="42%">
+      <stop offset="0%" stop-color="#f6d794" stop-opacity="0.34" />
+      <stop offset="48%" stop-color="#3b7dd8" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#070d19" stop-opacity="0" />
     </radialGradient>
 
-    <radialGradient id="ball" cx="34%" cy="28%" r="70%">
-      <stop offset="0%" stop-color="#4e565e" />
-      <stop offset="28%" stop-color="#22262b" />
-      <stop offset="72%" stop-color="#101214" />
-      <stop offset="100%" stop-color="#050607" />
-    </radialGradient>
+    <linearGradient id="frameGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f6d794" />
+      <stop offset="50%" stop-color="#e5b963" />
+      <stop offset="100%" stop-color="#b88839" />
+    </linearGradient>
 
-    <radialGradient id="ballShadow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#020d07" stop-opacity="0.72" />
-      <stop offset="72%" stop-color="#020d07" stop-opacity="0.38" />
-      <stop offset="100%" stop-color="#020d07" stop-opacity="0" />
-    </radialGradient>
+    <linearGradient id="cloudBack" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3a66a3" stop-opacity="0.62" />
+      <stop offset="100%" stop-color="#0c1c38" stop-opacity="0.95" />
+    </linearGradient>
 
-    <radialGradient id="specular" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.88" />
-      <stop offset="45%" stop-color="#ffffff" stop-opacity="0.28" />
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
-    </radialGradient>
+    <linearGradient id="cloudFront" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#17315c" stop-opacity="0.88" />
+      <stop offset="100%" stop-color="#060e1f" stop-opacity="0.98" />
+    </linearGradient>
 
-    <radialGradient id="feltRim" cx="76%" cy="78%" r="55%">
-      <stop offset="0%" stop-color="#1f7a47" stop-opacity="0.45" />
-      <stop offset="65%" stop-color="#1f7a47" stop-opacity="0" />
-    </radialGradient>
+    <clipPath id="badgeClip">
+      <rect width="512" height="512" rx="96" />
+    </clipPath>
   </defs>
 
-  <!-- Rounded tournament green felt badge -->
-  <rect width="512" height="512" rx="96" fill="url(#felt)" />
+  <g clip-path="url(#badgeClip)">
+    <!-- Night sky gradient & starlight glow -->
+    <rect width="512" height="512" fill="url(#sky)" />
+    <rect width="512" height="512" fill="url(#starGlow)" />
 
-  <!-- Subtle gold Art Deco inner frame -->
+    <!-- Layered night clouds along the horizon -->
+    <path
+      d="M-20,395 C38,342 114,344 166,374 C216,326 306,326 354,370 C408,338 476,348 532,395 L532,530 L-20,530 Z"
+      fill="url(#cloudBack)"
+    />
+    <path
+      d="M-20,435 C54,386 142,392 204,424 C270,382 362,386 426,422 C466,404 504,412 532,432 L532,530 L-20,530 Z"
+      fill="url(#cloudFront)"
+    />
+
+    <!-- Companion twinkling stars -->
+    <path
+      d="M124,104 L130,120 L146,126 L130,132 L124,148 L118,132 L102,126 L118,120 Z"
+      fill="#f7e7bf"
+      opacity="0.92"
+    />
+    <path
+      d="M390,116 L395,129 L408,134 L395,139 L390,152 L385,139 L372,134 L385,129 Z"
+      fill="#d8e9ff"
+      opacity="0.88"
+    />
+    <circle cx="112" cy="276" r="7.5" fill="#d8e9ff" opacity="0.72" />
+    <circle cx="400" cy="264" r="9" fill="#f6d794" opacity="0.82" />
+    <circle cx="182" cy="96" r="4.5" fill="#f7f1e3" opacity="0.58" />
+    <circle cx="338" cy="92" r="5" fill="#f7f1e3" opacity="0.62" />
+
+    <!-- Faceted Art Deco 4-point celestial star -->
+    <g>
+      <!-- Top-left facet (brightest) -->
+      <polygon points="256,82 256,226 220,190" fill="#fff5d9" />
+      <polygon points="116,226 256,226 220,190" fill="#f6d794" />
+      <!-- Top-right facet -->
+      <polygon points="256,82 292,190 256,226" fill="#e5b963" />
+      <polygon points="396,226 292,190 256,226" fill="#f6d794" />
+      <!-- Bottom-left facet -->
+      <polygon points="116,226 220,262 256,226" fill="#d7a64d" />
+      <polygon points="256,370 220,262 256,226" fill="#e5b963" />
+      <!-- Bottom-right facet (richest shade) -->
+      <polygon points="396,226 256,226 292,262" fill="#c7923a" />
+      <polygon points="256,370 256,226 292,262" fill="#b88430" />
+      <!-- Crisp luminous core -->
+      <circle cx="256" cy="226" r="14" fill="#fff9ea" opacity="0.92" />
+    </g>
+  </g>
+
+  <!-- Art Deco champagne-gold inner frame -->
   <rect
     x="22"
     y="22"
@@ -42,34 +91,8 @@
     height="468"
     rx="76"
     fill="none"
-    stroke="#f5cc45"
+    stroke="url(#frameGold)"
     stroke-width="14"
-    stroke-opacity="0.82"
-  />
-
-  <!-- Soft contact & cast shadow -->
-  <circle cx="272" cy="276" r="196" fill="url(#ballShadow)" />
-
-  <!-- Obsidian 8-ball sphere -->
-  <circle cx="256" cy="256" r="184" fill="url(#ball)" />
-  <circle cx="256" cy="256" r="184" fill="url(#feltRim)" />
-
-  <!-- Ivory white number circle -->
-  <circle cx="256" cy="256" r="90" fill="#f5f1e6" />
-
-  <!-- Crisp geometric "8" (font-independent vector strokes) -->
-  <g fill="none" stroke="#111316" stroke-width="23">
-    <circle cx="256" cy="222" r="24" />
-    <circle cx="256" cy="283" r="30" />
-  </g>
-
-  <!-- Overhead lamp glossy highlight -->
-  <ellipse
-    cx="188"
-    cy="168"
-    rx="56"
-    ry="34"
-    transform="rotate(-32 188 168)"
-    fill="url(#specular)"
+    stroke-opacity="0.86"
   />
 </svg>
