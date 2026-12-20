@@ -1,5 +1,5 @@
-import { initContactForm, refreshFormToken } from "./contact.js";
-import { initTwilightBackground } from "./shader.js";
+import { initContactForm, refreshFormToken } from "./contact.js?v=2";
+import { initTwilightBackground } from "./shader.js?v=2";
 
 const prefersReducedMotion = window.matchMedia(
   "(prefers-reduced-motion: reduce)",
