@@ -39,10 +39,59 @@ function clearStatus() {
   statusBanner.removeAttribute("role");
 }
 
+let turnstileWidgetId = null;
+let activeTurnstileTheme =
+  document.documentElement.dataset.theme === "light" ? "light" : "dark";
+
 function resetTurnstileWidget() {
   if (submitBtn) submitBtn.disabled = true;
   if (window.turnstile && turnstileEl) {
-    window.turnstile.reset(turnstileEl);
+    window.turnstile.reset(
+      turnstileWidgetId !== null ? turnstileWidgetId : turnstileEl,
+    );
+  }
+}
+
+export function renderTurnstileWidget(theme = activeTurnstileTheme) {
+  activeTurnstileTheme = theme === "light" ? "light" : "dark";
+  if (!turnstileEl) return;
+
+  turnstileEl.dataset.theme = activeTurnstileTheme;
+  if (!window.turnstile) return;
+
+  if (turnstileWidgetId !== null) {
+    try {
+      window.turnstile.remove(turnstileWidgetId);
+    } catch {
+      // Ignore if widget was already removed
+    }
+    turnstileWidgetId = null;
+  }
+
+  turnstileEl.innerHTML = "";
+  if (submitBtn) submitBtn.disabled = true;
+
+  turnstileWidgetId = window.turnstile.render(turnstileEl, {
+    sitekey: turnstileEl.dataset.sitekey,
+    action: turnstileEl.dataset.action || "contact",
+    size: turnstileEl.dataset.size || "compact",
+    theme: activeTurnstileTheme,
+    callback: window.onTurnstileSuccess,
+    "expired-callback": window.onTurnstileExpired,
+    "error-callback": window.onTurnstileError,
+  });
+}
+
+export function setTurnstileTheme(theme) {
+  const nextTheme = theme === "light" ? "light" : "dark";
+  if (nextTheme === activeTurnstileTheme) return;
+  activeTurnstileTheme = nextTheme;
+
+  if (!turnstileEl) return;
+  turnstileEl.dataset.theme = nextTheme;
+
+  if (window.turnstile && turnstileWidgetId !== null) {
+    renderTurnstileWidget(nextTheme);
   }
 }
 

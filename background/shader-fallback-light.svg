@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" width="100%" height="100%">
+  <defs>
+    <linearGradient id="daySky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#226ec9" />
+      <stop offset="48%" stop-color="#4e9ee6" />
+      <stop offset="84%" stop-color="#94cbf5" />
+      <stop offset="100%" stop-color="#cde8fc" />
+    </linearGradient>
+
+    <radialGradient id="sunHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fffdf4" stop-opacity="0.92" />
+      <stop offset="22%" stop-color="#ffefc2" stop-opacity="0.52" />
+      <stop offset="56%" stop-color="#d8eeff" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#4e9ee6" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="sunDisc" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="76%" stop-color="#fff9e6" />
+      <stop offset="100%" stop-color="#ffecb5" />
+    </radialGradient>
+
+    <linearGradient id="whiteCloud" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96" />
+      <stop offset="52%" stop-color="#eef5fc" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#bdd5ec" stop-opacity="0.86" />
+    </linearGradient>
+
+    <linearGradient id="whiteCloudSunlit" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fffdf7" stop-opacity="0.98" />
+      <stop offset="48%" stop-color="#f2f7fd" stop-opacity="0.92" />
+      <stop offset="100%" stop-color="#c3d9ef" stop-opacity="0.88" />
+    </linearGradient>
+
+    <filter id="cloudBlur" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="14" />
+    </filter>
+  </defs>
+
+  <rect width="1920" height="1080" fill="url(#daySky)" />
+
+  <!-- Radiant daytime sun -->
+  <circle cx="1610" cy="215" r="340" fill="url(#sunHalo)" />
+  <circle cx="1610" cy="215" r="56" fill="url(#sunDisc)" />
+
+  <!-- High wispy cirrus streaks -->
+  <g filter="url(#cloudBlur)" opacity="0.45" fill="#ffffff">
+    <ellipse cx="420" cy="210" rx="280" ry="26" transform="rotate(-4 420 210)" />
+    <ellipse cx="1050" cy="170" rx="240" ry="20" transform="rotate(2 1050 170)" />
+  </g>
+
+  <!-- Fluffy drifting white cloud banks -->
+  <g filter="url(#cloudBlur)">
+    <path
+      d="M-80,785 C40,680 185,668 295,725 C380,635 550,632 650,720 C770,682 900,735 975,825 L975,1120 L-80,1120 Z"
+      fill="url(#whiteCloud)"
+    />
+    <path
+      d="M1020,765 C1140,655 1325,625 1470,690 C1585,602 1775,605 1980,710 L1980,1120 L1020,1120 Z"
+      fill="url(#whiteCloudSunlit)"
+    />
+    <path
+      d="M340,915 C515,805 730,812 890,880 C1025,800 1240,818 1395,905 C1525,855 1725,870 1980,948 L1980,1140 L340,1140 Z"
+      fill="#eaf3fc"
+      opacity="0.9"
+    />
+  </g>
+</svg>

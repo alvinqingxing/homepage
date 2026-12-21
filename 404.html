@@ -9,6 +9,15 @@
     <title>404 — Page Not Found | Alvin Cheng-Hin Lim</title>
     <meta name="robots" content="noindex" />
     <meta name="theme-color" content="#070d19" />
+    <script>
+      try {
+        if (localStorage.getItem("theme") === "light") {
+          document.documentElement.dataset.theme = "light";
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", "#327fd1");
+        }
+      } catch (e) {}
+    </script>
     <link rel="icon" href="/images/favicon.ico?v=3" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="/images/favicon.svg?v=3" />
     <link
@@ -67,13 +76,23 @@
         place-items: center;
         padding: 1.5rem;
         background-color: #070d19;
-        background-image: url("/background/shader-fallback.svg?v=4");
+        background-image: url("/background/shader-fallback.svg?v=5");
         background-position: center;
         background-size: cover;
         background-repeat: no-repeat;
         color: #f5f1e8;
         font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
         -webkit-font-smoothing: antialiased;
+      }
+
+      :root[data-theme="light"] {
+        color-scheme: light;
+      }
+
+      :root[data-theme="light"] body {
+        background-color: #4492df;
+        background-image: url("/background/shader-fallback-light.svg?v=1");
+        color: #0f223d;
       }
 
       main {
@@ -140,6 +159,44 @@
       a:focus-visible {
         outline: 2px solid #f6d794;
         outline-offset: 4px;
+      }
+
+      :root[data-theme="light"] main {
+        background: linear-gradient(
+          155deg,
+          rgba(255, 255, 255, 0.42) 0%,
+          rgba(238, 247, 255, 0.34) 100%
+        );
+        border-color: rgba(255, 255, 255, 0.55);
+        box-shadow: 0 16px 38px rgba(18, 62, 118, 0.14),
+          inset 0 1px 0 rgba(255, 255, 255, 0.65);
+        backdrop-filter: blur(3px);
+        -webkit-backdrop-filter: blur(3px);
+      }
+
+      :root[data-theme="light"] h1 {
+        color: #092b59;
+        text-shadow: 0 1px 10px rgba(255, 255, 255, 0.55);
+      }
+
+      :root[data-theme="light"] p {
+        color: #08182e;
+      }
+
+      :root[data-theme="light"] a {
+        color: #072c5c;
+        background-color: rgba(255, 255, 255, 0.36);
+        border-color: #0b4182;
+      }
+
+      :root[data-theme="light"] a:hover {
+        background-color: #0b4182;
+        color: #ffffff;
+        border-color: #072c5c;
+      }
+
+      :root[data-theme="light"] a:focus-visible {
+        outline-color: #072c5c;
       }
 
       @media (prefers-reduced-motion: reduce) {

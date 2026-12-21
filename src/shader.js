@@ -12,6 +12,7 @@ const FRAGMENT_SHADER_SOURCE = `#version 300 es
   uniform float uTime;
   uniform float uScroll;
   uniform vec2 uParallax; // smooth pointer parallax in [-1, 1]
+  uniform float uTheme;   // 0.0 = dark (night + full moon), 1.0 = light (day + sun)
 
   out vec4 fragColor;
 
@@ -117,83 +118,171 @@ const FRAGMENT_SHADER_SOURCE = `#version 300 es
     vec2 uv = gl_FragCoord.xy / max(uResolution, vec2(1.0));
     // Aspect-corrected sky coordinates: y in [-1, 1], x in [-aspect, aspect]
     vec2 p = (gl_FragCoord.xy - 0.5 * uResolution) / max(0.5 * uResolution.y, 1.0);
+    float dayMix = clamp(uTheme, 0.0, 1.0);
+    float nightMix = 1.0 - dayMix;
 
-    // 1. Nocturnal sky dome gradient (deep zenith -> twilight navy -> subtle dusk horizon)
+    // 1. Sky dome gradients (nocturnal twilight vs clear daytime blue sky)
     float skyY = clamp(uv.y - uScroll * 0.08, 0.0, 1.0);
+
     vec3 colZenith  = vec3(0.016, 0.032, 0.075);
     vec3 colMidSky  = vec3(0.038, 0.082, 0.168);
     vec3 colHorizon = vec3(0.085, 0.165, 0.290);
     vec3 colDuskRim = vec3(0.240, 0.175, 0.145);
 
-    vec3 sky = mix(colHorizon, colMidSky, smoothstep(0.0, 0.52, skyY));
-    sky = mix(sky, colZenith, smoothstep(0.42, 1.0, skyY));
-    sky += colDuskRim * exp(-pow(skyY * 3.8, 2.0)) * (0.28 + 0.18 * uScroll);
+    vec3 nightSky = mix(colHorizon, colMidSky, smoothstep(0.0, 0.52, skyY));
+    nightSky = mix(nightSky, colZenith, smoothstep(0.42, 1.0, skyY));
+    nightSky += colDuskRim * exp(-pow(skyY * 3.8, 2.0)) * (0.28 + 0.18 * uScroll);
 
-    // 2. Multi-layer twinkling starfield (fading naturally near the horizon)
-    vec2 starP = p - uParallax * 0.018 + vec2(0.0, uScroll * 0.12);
-    float horizonFade = smoothstep(0.04, 0.36, uv.y);
+    vec3 dayZenith  = vec3(0.135, 0.425, 0.800);
+    vec3 dayMidSky  = vec3(0.315, 0.630, 0.910);
+    vec3 dayHorizon = vec3(0.740, 0.890, 0.985);
 
-    vec3 stars = vec3(0.0);
-    stars += starLayer(starP, 7.5,  0.22, uTime, 11.3) * 1.0;
-    stars += starLayer(starP, 14.0, 0.28, uTime, 47.9) * 0.72;
-    stars += starLayer(starP, 24.0, 0.32, uTime, 83.1) * 0.44;
-    stars *= horizonFade;
+    vec3 daySky = mix(dayHorizon, dayMidSky, smoothstep(0.0, 0.54, skyY));
+    daySky = mix(daySky, dayZenith, smoothstep(0.38, 1.0, skyY));
 
-    // Subtle occasional shooting star high in the sky (every ~14s)
-    float meteorCycle = mod(uTime, 14.0);
-    if (meteorCycle < 1.15) {
-      float mt = meteorCycle / 1.15;
-      float seed = floor(uTime / 14.0);
-      vec2 startPos = vec2(
-        mix(-aspect * 0.65, aspect * 0.35, hash12(vec2(seed, 3.1))),
-        mix(0.45, 0.85, hash12(vec2(seed, 7.7)))
-      );
-      vec2 dir = normalize(vec2(0.82, -0.34));
-      vec2 head = startPos + dir * (mt * 0.95);
-      vec2 rel = p - head;
-      float along = dot(rel, -dir);
-      float perp = length(rel + dir * clamp(along, 0.0, 0.26));
-      float trail = smoothstep(0.0055, 0.0, perp) * smoothstep(0.26, 0.0, along) * step(0.0, along);
-      float fadeEnv = sin(mt * 3.14159);
-      stars += vec3(0.98, 0.92, 0.78) * trail * fadeEnv * 1.15;
+    // Shared celestial coordinate space (locked with starfield so stars don't drift across the moon)
+    vec2 celestialP = p - uParallax * 0.018 + vec2(0.0, uScroll * 0.12);
+    float bodyX = mix(aspect * 0.46, aspect * 0.78, smoothstep(0.9, 1.5, aspect));
+    vec2 bodyCenter = vec2(bodyX, 0.64);
+    vec2 bodyRel = celestialP - bodyCenter;
+    float bodyDist = length(bodyRel);
+    float pxSize = 2.5 / max(uResolution.y, 1.0);
+
+    // 2. Night sky: twinkling starfield + shooting star + full moon
+    vec3 nightBase = nightSky;
+    if (nightMix > 0.001) {
+      float moonRadius = mix(0.115, 0.138, smoothstep(0.6, 1.5, aspect));
+      float moonMask = 1.0 - smoothstep(moonRadius - pxSize, moonRadius + pxSize, bodyDist);
+
+      float horizonFade = smoothstep(0.04, 0.36, uv.y);
+      vec3 stars = vec3(0.0);
+      stars += starLayer(celestialP, 7.5,  0.22, uTime, 11.3) * 1.0;
+      stars += starLayer(celestialP, 14.0, 0.28, uTime, 47.9) * 0.72;
+      stars += starLayer(celestialP, 24.0, 0.32, uTime, 83.1) * 0.44;
+      stars *= horizonFade;
+
+      // Subtle occasional shooting star high in the sky (every ~14s)
+      float meteorCycle = mod(uTime, 14.0);
+      if (meteorCycle < 1.15) {
+        float mt = meteorCycle / 1.15;
+        float seed = floor(uTime / 14.0);
+        vec2 startPos = vec2(
+          mix(-aspect * 0.65, aspect * 0.35, hash12(vec2(seed, 3.1))),
+          mix(0.45, 0.85, hash12(vec2(seed, 7.7)))
+        );
+        vec2 dir = normalize(vec2(0.82, -0.34));
+        vec2 head = startPos + dir * (mt * 0.95);
+        vec2 rel = p - head;
+        float along = dot(rel, -dir);
+        float perp = length(rel + dir * clamp(along, 0.0, 0.26));
+        float trail = smoothstep(0.0055, 0.0, perp) * smoothstep(0.26, 0.0, along) * step(0.0, along);
+        float fadeEnv = sin(mt * 3.14159);
+        stars += vec3(0.98, 0.92, 0.78) * trail * fadeEnv * 1.15;
+      }
+
+      // Occlude stars behind the full moon disc
+      stars *= (1.0 - moonMask);
+
+      // Soft atmospheric moonlight corona & outer glow
+      float moonInnerGlow = exp(-max(bodyDist - moonRadius, 0.0) * 13.0) * 0.40;
+      float moonOuterGlow = exp(-bodyDist * 2.5) * 0.24;
+      vec3 moonHalo = vec3(0.98, 0.95, 0.86) * moonInnerGlow
+                    + vec3(0.62, 0.76, 0.96) * moonOuterGlow;
+
+      nightBase += stars + moonHalo;
+
+      // Full moon disc with limb darkening and procedural lunar maria
+      if (moonMask > 0.001) {
+        vec2 mNorm = bodyRel / moonRadius;
+        float z = sqrt(max(0.0, 1.0 - dot(mNorm, mNorm)));
+        float limb = mix(0.74, 1.0, pow(z, 0.45));
+        vec2 lunarUV = mNorm / (0.65 + 0.35 * z);
+        float maria = fbm4(lunarUV * 2.05 + vec2(2.4, 1.3));
+        float regolith = fbm4(lunarUV * 5.6 + vec2(7.1, 4.9));
+        float seaMask = smoothstep(0.47, 0.73, maria);
+
+        vec3 highland = vec3(0.97, 0.95, 0.89);
+        vec3 mariaCol = vec3(0.67, 0.71, 0.78);
+        vec3 moonCol = mix(highland, mariaCol, seaMask * 0.65)
+                     * (0.92 + 0.13 * regolith) * limb;
+        nightBase = mix(nightBase, moonCol, moonMask);
+      }
     }
 
-    vec3 color = sky + stars;
+    // 3. Daytime sky: radiant circular sun with smooth golden corona & airy Mie glow
+    vec3 dayBase = daySky;
+    if (dayMix > 0.001) {
+      float sunRadius = mix(0.088, 0.105, smoothstep(0.6, 1.5, aspect));
+      float sunDisc = 1.0 - smoothstep(sunRadius * 0.90, sunRadius * 1.12, bodyDist);
+      float sunInnerGlow = exp(-max(bodyDist - sunRadius * 0.85, 0.0) * 14.0);
+      float sunMidGlow = exp(-bodyDist * 3.1);
+      float sunWideGlow = exp(-bodyDist * 1.15);
 
-    // 3. High wispy cirrus clouds (distant layer)
+      vec3 scatterGlow = vec3(0.84, 0.93, 1.0) * sunWideGlow * 0.24
+                       + vec3(1.0, 0.95, 0.78) * sunMidGlow * 0.38
+                       + vec3(1.0, 0.93, 0.70) * sunInnerGlow * 0.56;
+      // Screen-blend solar atmosphere so the corona stays silky and circular without hard clipping
+      dayBase = 1.0 - (1.0 - dayBase) * (1.0 - clamp(scatterGlow, 0.0, 0.95));
+      dayBase = mix(dayBase, vec3(1.0, 0.992, 0.935), sunDisc);
+    }
+
+    vec3 color = mix(nightBase, dayBase, dayMix);
+
+    // 4. High wispy cirrus clouds (distant layer)
     vec2 cirrusUV = p * 1.15 - uParallax * 0.045 + vec2(0.0, uScroll * 0.16);
     float cirrusMask = smoothstep(-0.35, 0.85, p.y) * (1.0 - smoothstep(0.88, 1.15, p.y));
     float cirrus = sampleCirrus(cirrusUV, uTime) * cirrusMask;
-    vec3 cirrusCol = vec3(0.18, 0.29, 0.48);
-    color = mix(color, cirrusCol, cirrus * 0.38);
+    vec3 nightCirrusCol = vec3(0.18, 0.29, 0.48);
+    vec3 dayCirrusCol   = vec3(0.97, 0.985, 1.0);
+    color = mix(
+      color,
+      mix(nightCirrusCol, dayCirrusCol, dayMix),
+      cirrus * mix(0.38, 0.56, dayMix)
+    );
 
-    // 4. Lower sculpted cumulus cloud deck with soft ambient starlight rim-lighting
+    // 5. Lower sculpted cumulus cloud deck with celestial rim lighting
     vec2 cloudP = p - uParallax * 0.095 + vec2(0.0, uScroll * 0.28);
     float deckEnvelope = smoothstep(0.95, -0.25, p.y) * 0.85 + 0.22;
     float d0 = sampleCloudBank(cloudP * 1.25 + vec2(0.0, 0.35), uTime) * deckEnvelope;
 
-    // Subtle upper-sky directional rim lighting across cloud ridges
-    vec2 skyLightDir = normalize(vec2(0.45, 0.88));
+    // Directional rim lighting oriented toward the moon / sun
+    vec2 skyLightDir = normalize(bodyCenter - p + vec2(0.001, 0.18));
     float dLight = sampleCloudBank((cloudP + skyLightDir * 0.065) * 1.25 + vec2(0.0, 0.35), uTime) * deckEnvelope;
-    float rimLight = clamp((d0 - dLight) * 2.3 + 0.20, 0.0, 1.0);
+    float rimLight = clamp((d0 - dLight) * 2.35 + 0.22, 0.0, 1.0);
     float cloudEdgeGlow = smoothstep(0.05, 0.42, d0) * (1.0 - smoothstep(0.42, 0.92, d0));
+    float nearLight = exp(-bodyDist * 2.2);
 
-    vec3 cloudDark = vec3(0.030, 0.058, 0.120);
-    vec3 cloudMid  = vec3(0.105, 0.185, 0.330);
-    vec3 cloudRim  = vec3(0.48, 0.62, 0.82);
+    vec3 nightCloudDark = vec3(0.030, 0.058, 0.120);
+    vec3 nightCloudMid  = vec3(0.105, 0.185, 0.330);
+    vec3 nightCloudRim  = vec3(0.56, 0.69, 0.88);
+    vec3 nightCloudCol  = mix(nightCloudDark, nightCloudMid, rimLight * 0.82);
+    nightCloudCol += nightCloudRim * (rimLight * 0.28 + cloudEdgeGlow * (0.26 + nearLight * 0.42));
 
-    vec3 cloudCol = mix(cloudDark, cloudMid, rimLight * 0.82);
-    cloudCol += cloudRim * (rimLight * 0.28 + cloudEdgeGlow * 0.26);
+    vec3 dayCloudShadow = vec3(0.73, 0.83, 0.94);
+    vec3 dayCloudBody   = vec3(0.955, 0.98, 1.0);
+    vec3 dayCloudBright = vec3(1.0, 0.995, 0.97);
+    vec3 dayCloudCol    = mix(dayCloudShadow, dayCloudBody, smoothstep(0.06, 0.76, rimLight));
+    dayCloudCol = mix(
+      dayCloudCol,
+      dayCloudBright,
+      clamp(rimLight * 0.55 + cloudEdgeGlow * (0.34 + nearLight * 0.46), 0.0, 1.0)
+    );
 
-    float cloudAlpha = clamp(d0 * 0.86, 0.0, 0.88);
+    vec3 cloudCol = mix(nightCloudCol, dayCloudCol, dayMix);
+    float cloudAlpha = clamp(d0 * mix(0.86, 0.92, dayMix), 0.0, mix(0.88, 0.94, dayMix));
     color = mix(color, cloudCol, cloudAlpha);
 
-    // Subtle foreground low-altitude mist bank near the bottom edge
+    // 6. Subtle foreground low-altitude mist bank near the bottom edge
     vec2 lowCloudP = p * 1.55 - uParallax * 0.14 + vec2(-uTime * 0.034, uScroll * 0.38 + 1.8);
     float lowMask = smoothstep(-0.15, -1.02, p.y);
     float lowDensity = smoothstep(0.42, 0.78, fbm4(lowCloudP * vec2(0.75, 1.4))) * lowMask;
-    vec3 lowCol = mix(vec3(0.028, 0.056, 0.115), vec3(0.15, 0.24, 0.40), 0.48);
-    color = mix(color, lowCol, lowDensity * 0.65);
+    vec3 nightLowCol = mix(vec3(0.028, 0.056, 0.115), vec3(0.15, 0.24, 0.40), 0.48);
+    vec3 dayLowCol   = mix(vec3(0.85, 0.92, 0.98), vec3(0.985, 0.992, 1.0), 0.65);
+    color = mix(
+      color,
+      mix(nightLowCol, dayLowCol, dayMix),
+      lowDensity * mix(0.65, 0.72, dayMix)
+    );
 
     // Gentle dithering to prevent 8-bit sky gradient banding
     float dither = (hash12(gl_FragCoord.xy + fract(uTime) * 29.3) - 0.5) / 255.0;
@@ -203,12 +292,19 @@ const FRAGMENT_SHADER_SOURCE = `#version 300 es
   }
 `;
 
-export function initTwilightBackground({ canvas, prefersReducedMotion }) {
-  if (!canvas) return;
+export function initTwilightBackground({
+  canvas,
+  prefersReducedMotion,
+  initialTheme = "dark",
+}) {
+  const noopController = { setTheme() {} };
+  if (!canvas) return noopController;
 
   let rafId = null;
+  let fallbackActive = false;
 
   function enableFallback() {
+    fallbackActive = true;
     if (rafId !== null) {
       cancelAnimationFrame(rafId);
       rafId = null;
@@ -228,7 +324,7 @@ export function initTwilightBackground({ canvas, prefersReducedMotion }) {
 
   if (!gl) {
     enableFallback();
-    return;
+    return noopController;
   }
 
   canvas.addEventListener("webglcontextlost", (event) => {
@@ -257,7 +353,7 @@ export function initTwilightBackground({ canvas, prefersReducedMotion }) {
 
   if (!vertexShader || !fragmentShader) {
     enableFallback();
-    return;
+    return noopController;
   }
 
   const program = gl.createProgram();
@@ -266,9 +362,9 @@ export function initTwilightBackground({ canvas, prefersReducedMotion }) {
   gl.linkProgram(program);
 
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    console.error("Could not initialize night sky shader program.");
+    console.error("Could not initialize sky shader program.");
     enableFallback();
-    return;
+    return noopController;
   }
 
   gl.useProgram(program);
@@ -293,7 +389,9 @@ export function initTwilightBackground({ canvas, prefersReducedMotion }) {
   const timeLocation = gl.getUniformLocation(program, "uTime");
   const scrollLocation = gl.getUniformLocation(program, "uScroll");
   const parallaxLocation = gl.getUniformLocation(program, "uParallax");
+  const themeLocation = gl.getUniformLocation(program, "uTheme");
 
+  const initialThemeValue = initialTheme === "light" ? 1.0 : 0.0;
   const state = {
     elapsed: 6.4, // Curated starting cloud/star phase (away from meteor burst)
     scrollTarget: 0,
@@ -302,6 +400,8 @@ export function initTwilightBackground({ canvas, prefersReducedMotion }) {
     pyTarget: 0,
     px: 0,
     py: 0,
+    themeTarget: initialThemeValue,
+    themeCurrent: initialThemeValue,
   };
 
   function computeScrollProgress() {
@@ -342,10 +442,12 @@ export function initTwilightBackground({ canvas, prefersReducedMotion }) {
   });
 
   function drawFrame() {
+    if (fallbackActive) return;
     gl.uniform2f(resolutionLocation, canvas.width, canvas.height);
     gl.uniform1f(timeLocation, state.elapsed);
     gl.uniform1f(scrollLocation, state.scrollCurrent);
     gl.uniform2f(parallaxLocation, state.px, state.py);
+    gl.uniform1f(themeLocation, state.themeCurrent);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
   }
 
@@ -387,11 +489,17 @@ export function initTwilightBackground({ canvas, prefersReducedMotion }) {
 
     const smoothScroll = 1.0 - Math.exp(-dt * 5.0);
     const smoothParallax = 1.0 - Math.exp(-dt * 3.5);
+    const smoothTheme = 1.0 - Math.exp(-dt * 4.5);
 
     state.scrollCurrent +=
       (state.scrollTarget - state.scrollCurrent) * smoothScroll;
     state.px += (state.pxTarget - state.px) * smoothParallax;
     state.py += (state.pyTarget - state.py) * smoothParallax;
+    state.themeCurrent +=
+      (state.themeTarget - state.themeCurrent) * smoothTheme;
+    if (Math.abs(state.themeTarget - state.themeCurrent) < 0.001) {
+      state.themeCurrent = state.themeTarget;
+    }
 
     drawFrame();
     rafId = requestAnimationFrame(render);
@@ -425,6 +533,7 @@ export function initTwilightBackground({ canvas, prefersReducedMotion }) {
       }
       state.px = 0;
       state.py = 0;
+      state.themeCurrent = state.themeTarget;
       drawFrame();
     } else {
       startLoop();
@@ -437,4 +546,14 @@ export function initTwilightBackground({ canvas, prefersReducedMotion }) {
   } else {
     startLoop();
   }
+
+  return {
+    setTheme(nextTheme) {
+      state.themeTarget = nextTheme === "light" ? 1.0 : 0.0;
+      if (prefersReducedMotion.matches || document.hidden) {
+        state.themeCurrent = state.themeTarget;
+        drawFrame();
+      }
+    },
+  };
 }

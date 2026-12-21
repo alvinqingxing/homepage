@@ -1,9 +1,71 @@
-import { initContactForm, refreshFormToken } from "./contact.js?v=4";
-import { initTwilightBackground } from "./shader.js?v=4";
+import {
+  initContactForm,
+  refreshFormToken,
+  renderTurnstileWidget,
+  setTurnstileTheme,
+} from "./contact.js?v=5";
+import { initTwilightBackground } from "./shader.js?v=5";
 
 const prefersReducedMotion = window.matchMedia(
   "(prefers-reduced-motion: reduce)",
 );
+
+const THEME_STORAGE_KEY = "theme";
+const THEME_COLORS = {
+  dark: "#070d19",
+  light: "#327fd1",
+};
+
+const themeToggleBtn = document.getElementById("themeToggle");
+const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+let currentTheme =
+  document.documentElement.dataset.theme === "light" ? "light" : "dark";
+let shaderController = null;
+
+function syncThemeToggleUi(theme) {
+  if (!themeToggleBtn) return;
+  const isLight = theme === "light";
+  const label = isLight ? "Switch to dark mode" : "Switch to light mode";
+  themeToggleBtn.setAttribute("aria-label", label);
+  themeToggleBtn.setAttribute("title", label);
+  themeToggleBtn.setAttribute("aria-pressed", String(isLight));
+}
+
+function applyTheme(nextTheme, { persist = true } = {}) {
+  currentTheme = nextTheme === "light" ? "light" : "dark";
+
+  if (currentTheme === "light") {
+    document.documentElement.dataset.theme = "light";
+  } else {
+    delete document.documentElement.dataset.theme;
+  }
+
+  if (themeColorMeta) {
+    themeColorMeta.setAttribute("content", THEME_COLORS[currentTheme]);
+  }
+
+  if (persist) {
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, currentTheme);
+    } catch {
+      // Ignore storage errors in private browsing or restricted contexts
+    }
+  }
+
+  syncThemeToggleUi(currentTheme);
+  setTurnstileTheme(currentTheme);
+  if (shaderController) {
+    shaderController.setTheme(currentTheme);
+  }
+}
+
+syncThemeToggleUi(currentTheme);
+
+if (themeToggleBtn) {
+  themeToggleBtn.addEventListener("click", () => {
+    applyTheme(currentTheme === "light" ? "dark" : "light");
+  });
+}
 
 function onWindowLoad(callback) {
   if (document.readyState === "complete") {
@@ -34,8 +96,13 @@ function loadTurnstile() {
     contactObserver = null;
   }
 
+  window.onTurnstileApiLoad = () => {
+    renderTurnstileWidget(currentTheme);
+  };
+
   const script = document.createElement("script");
-  script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+  script.src =
+    "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileApiLoad";
   script.async = true;
   script.defer = true;
   document.head.appendChild(script);
@@ -208,10 +275,11 @@ triggerGTMEvents.forEach((event) =>
   window.addEventListener(event, scheduleGTM, { passive: true }),
 );
 
-// WebGL2 Twilight Silk & Contours Shader Background
+// WebGL2 Celestial Sky & Drifting Clouds Shader Background
 onWindowLoad(() => {
-  initTwilightBackground({
+  shaderController = initTwilightBackground({
     canvas: document.getElementById("webgl-background"),
     prefersReducedMotion,
+    initialTheme: currentTheme,
   });
 });
