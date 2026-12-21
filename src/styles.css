@@ -454,19 +454,28 @@ h2.display-heading::after {
 
 .app-card {
   display: flex;
-  align-items: center;
-  gap: 1rem;
-  min-height: 4.75rem;
-  padding: 0.85rem 1.1rem;
+  flex-direction: column;
   border-radius: 0.95rem;
+  overflow: hidden;
   background: rgba(7, 15, 30, 0.36);
   border: 1px solid rgba(229, 185, 99, 0.24);
   box-shadow: 0 10px 24px rgba(2, 6, 16, 0.45),
     inset 0 1px 0 rgba(246, 215, 148, 0.1);
-  text-decoration: none;
-  color: var(--text-primary);
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.24s ease;
+}
+
+.app-primary {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex: 1;
+  min-height: 4.75rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 0.95rem 0.95rem 0 0;
+  text-decoration: none;
+  color: var(--text-primary);
+  transition: background-color 0.2s ease;
 }
 
 .app-emblem {
@@ -497,6 +506,7 @@ h2.display-heading::after {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--accent-bright);
+  transition: color 0.2s ease;
 }
 
 .app-url {
@@ -504,6 +514,7 @@ h2.display-heading::after {
   font-weight: 400;
   color: var(--text-muted);
   overflow-wrap: anywhere;
+  transition: color 0.2s ease;
 }
 
 .app-arrow {
@@ -514,10 +525,57 @@ h2.display-heading::after {
   transition: transform 0.2s ease, color 0.2s ease;
 }
 
-.app-card:focus-visible {
+.app-repo {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  padding: 0.55rem 1.1rem;
+  border-top: 1px solid rgba(229, 185, 99, 0.15);
+  border-radius: 0 0 0.95rem 0.95rem;
+  background: rgba(4, 10, 22, 0.28);
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease,
+    border-top-color 0.2s ease;
+}
+
+.app-repo .icon {
+  flex-shrink: 0;
+  width: 0.95rem;
+  height: 0.95rem;
+  color: var(--accent);
+  opacity: 0.85;
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+.app-repo-label {
+  font-family: var(--font-label);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.app-repo-arrow {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 0.95rem;
+  line-height: 1;
+  color: var(--accent);
+  opacity: 0.75;
+  transition: transform 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+.app-primary:focus-visible,
+.app-repo:focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: -2px;
+}
+
+.app-card:has(:focus-visible) {
   border-color: var(--accent-bright);
-  box-shadow: 0 14px 30px rgba(2, 6, 16, 0.65),
-    0 0 0 2px var(--accent-bright);
+  box-shadow: 0 14px 30px rgba(2, 6, 16, 0.65);
 }
 
 /* Contact section */
@@ -791,13 +849,38 @@ h2.display-heading::after {
   .app-card:hover {
     transform: translateY(-4px);
     border-color: var(--accent);
-    background-color: rgba(14, 29, 54, 0.56);
+    background-color: rgba(14, 29, 54, 0.48);
     box-shadow: 0 16px 32px rgba(2, 6, 16, 0.62),
       0 0 20px rgba(229, 185, 99, 0.14);
   }
 
-  .app-card:hover .app-arrow {
+  .app-primary:hover {
+    background-color: rgba(229, 185, 99, 0.06);
+  }
+
+  .app-primary:hover .app-url {
+    color: var(--text-secondary);
+  }
+
+  .app-primary:hover .app-arrow {
     color: var(--accent-bright);
+    transform: translate(2px, -2px);
+  }
+
+  .app-repo:hover {
+    background-color: rgba(229, 185, 99, 0.1);
+    border-top-color: rgba(229, 185, 99, 0.28);
+    color: var(--accent-bright);
+  }
+
+  .app-repo:hover .icon {
+    color: var(--accent-bright);
+    opacity: 1;
+  }
+
+  .app-repo:hover .app-repo-arrow {
+    color: var(--accent-bright);
+    opacity: 1;
     transform: translate(2px, -2px);
   }
 
