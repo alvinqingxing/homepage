@@ -39,8 +39,8 @@
   --surface-top: rgba(15, 31, 58, 0.38);
   --surface-bottom: rgba(8, 16, 32, 0.32);
   --surface-card-blur: 2px;
-  --surface-nav: rgba(8, 17, 34, 0.8);
-  --surface-nav-blur: 16px;
+  --surface-nav: rgba(8, 17, 34, 0.42);
+  --surface-nav-blur: 3px;
   --surface-input: rgba(6, 13, 26, 0.45);
   --surface-input-focus: rgba(11, 24, 46, 0.68);
   --surface-card-nested: rgba(7, 15, 30, 0.36);
