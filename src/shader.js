@@ -113,6 +113,49 @@ const FRAGMENT_SHADER_SOURCE = `#version 300 es
     return smoothstep(0.55, 0.86, wisp) * 0.55;
   }
 
+  // Smooth union & tapered capsule SDFs for an organic daytime flying bird
+  float smin(float a, float b, float k) {
+    float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+    return mix(b, a, h) - k * h * (1.0 - h);
+  }
+
+  float sdTaperedCapsule(vec2 p, vec2 a, vec2 b, float rA, float rB) {
+    vec2 pa = p - a;
+    vec2 ba = b - a;
+    float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-5), 0.0, 1.0);
+    return length(pa - ba * h) - mix(rA, rB, h);
+  }
+
+  // Articulated 3/4 silhouette of a gliding/flapping bird in local space (+x = forward)
+  float sdFlyingBird(vec2 q, float beat, float tipLag) {
+    float body = sdTaperedCapsule(q, vec2(-0.26, -0.01), vec2(0.26, 0.02), 0.032, 0.044);
+    float beak = sdTaperedCapsule(q, vec2(0.24, 0.025), vec2(0.41, 0.01), 0.024, 0.006);
+    float tailLower = sdTaperedCapsule(q, vec2(-0.22, -0.01), vec2(-0.54, -0.05), 0.028, 0.009);
+    float tailUpper = sdTaperedCapsule(q, vec2(-0.22, -0.01), vec2(-0.48, 0.015), 0.024, 0.008);
+    float d = smin(body, beak, 0.020);
+    d = smin(d, min(tailLower, tailUpper), 0.024);
+
+    // Wide sweeping near wing with primary-tip phase lag
+    vec2 nShoulder = vec2(0.04, 0.01);
+    vec2 nWrist    = vec2(-0.18, 0.24 + beat * 0.36);
+    vec2 nTip      = vec2(-0.78, 0.16 + beat * 0.44 + tipLag * 0.40);
+    float nearInner = sdTaperedCapsule(q, nShoulder, nWrist, 0.056, 0.038);
+    float nearOuter = sdTaperedCapsule(q, nWrist, nTip, 0.036, 0.009);
+    float nearWing = smin(nearInner, nearOuter, 0.030);
+
+    // Distinct far wing sweeping open in 3/4 perspective
+    vec2 fShoulder = vec2(0.08, 0.03);
+    vec2 fWrist    = vec2(0.30, 0.30 + beat * 0.30);
+    vec2 fTip      = vec2(0.10, 0.54 + beat * 0.36 + tipLag * 0.32);
+    float farInner = sdTaperedCapsule(q, fShoulder, fWrist, 0.044, 0.030);
+    float farOuter = sdTaperedCapsule(q, fWrist, fTip, 0.028, 0.008);
+    float farWing = smin(farInner, farOuter, 0.026);
+
+    d = smin(d, nearWing, 0.028);
+    d = smin(d, farWing, 0.024);
+    return d;
+  }
+
   void main() {
     float aspect = uResolution.x / max(uResolution.y, 1.0);
     vec2 uv = gl_FragCoord.xy / max(uResolution, vec2(1.0));
@@ -271,6 +314,60 @@ const FRAGMENT_SHADER_SOURCE = `#version 300 es
     vec3 cloudCol = mix(nightCloudCol, dayCloudCol, dayMix);
     float cloudAlpha = clamp(d0 * mix(0.86, 0.92, dayMix), 0.0, mix(0.88, 0.94, dayMix));
     color = mix(color, cloudCol, cloudAlpha);
+
+    // 5b. Daytime soaring bird gliding gracefully across the sky (counterpart to night shooting star)
+    if (dayMix > 0.001) {
+      float birdPeriod = 16.0;
+      float birdDuration = 8.5;
+      float birdClock = uTime + 10.5;
+      float birdCycle = mod(birdClock, birdPeriod);
+      if (birdCycle < birdDuration) {
+        float bt = birdCycle / birdDuration;
+        float birdSeed = floor(birdClock / birdPeriod);
+        float flyDir = hash12(vec2(birdSeed, 11.7)) > 0.5 ? 1.0 : -1.0;
+
+        float startX = -flyDir * (aspect + 0.22);
+        float endX   =  flyDir * (aspect + 0.22);
+        float startY = mix(0.42, 0.78, hash12(vec2(birdSeed, 4.3)));
+        float endY   = clamp(startY + mix(-0.14, 0.16, hash12(vec2(birdSeed, 9.1))), 0.34, 0.86);
+
+        float flapPhase = uTime * 4.8 + birdSeed * 6.28318;
+        float flapAmp = mix(0.35, 1.0, 0.5 + 0.5 * sin(bt * 6.28318 * 1.35 + birdSeed * 3.1));
+        float beat = sin(flapPhase - 0.22 * sin(flapPhase)) * flapAmp;
+        float tipLag = sin(flapPhase - 0.72 - 0.22 * sin(flapPhase - 0.72)) * flapAmp;
+
+        float arcLift = sin(bt * 3.14159) * 0.075;
+        float wingBob = -0.010 * beat;
+        vec2 birdPos = vec2(
+          mix(startX, endX, bt),
+          mix(startY, endY, bt) + arcLift + wingBob
+        );
+
+        vec2 birdP = p - uParallax * 0.07 + vec2(0.0, uScroll * 0.22);
+        vec2 birdRel = birdP - birdPos;
+        float birdScale = mix(0.095, 0.118, smoothstep(0.6, 1.5, aspect));
+
+        if (abs(birdRel.x) < birdScale * 1.35 && abs(birdRel.y) < birdScale * 1.55) {
+          // Orient along gentle climb/descent slope and flight direction
+          float slope = (endY - startY + cos(bt * 3.14159) * 0.235) / max(abs(endX - startX), 0.5);
+          float tilt = clamp(slope * 0.65, -0.26, 0.26);
+          vec2 local = vec2(birdRel.x * flyDir, birdRel.y) / birdScale;
+          float c = cos(-tilt);
+          float s = sin(-tilt);
+          local = mat2(c, -s, s, c) * local;
+
+          float dBird = sdFlyingBird(local, beat, tipLag);
+          float aa = (2.0 / max(uResolution.y, 1.0)) / birdScale;
+          float birdMask = 1.0 - smoothstep(-aa, aa, dBird);
+
+          // Crisp atmospheric slate-navy silhouette with subtle sunlit upper rim
+          float sunHighlight = smoothstep(-0.08, 0.35, local.y) * 0.35;
+          vec3 birdCol = mix(vec3(0.08, 0.15, 0.26), vec3(0.24, 0.36, 0.52), sunHighlight);
+          float edgeFade = smoothstep(0.0, 0.06, bt) * smoothstep(1.0, 0.94, bt);
+          color = mix(color, birdCol, birdMask * 0.92 * edgeFade * dayMix);
+        }
+      }
+    }
 
     // 6. Subtle foreground low-altitude mist bank near the bottom edge
     vec2 lowCloudP = p * 1.55 - uParallax * 0.14 + vec2(-uTime * 0.034, uScroll * 0.38 + 1.8);

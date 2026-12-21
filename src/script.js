@@ -4,7 +4,7 @@ import {
   renderTurnstileWidget,
   setTurnstileTheme,
 } from "./contact.js?v=5";
-import { initTwilightBackground } from "./shader.js?v=5";
+import { initTwilightBackground } from "./shader.js?v=6";
 
 const prefersReducedMotion = window.matchMedia(
   "(prefers-reduced-motion: reduce)",
