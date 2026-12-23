@@ -38,12 +38,21 @@ function fromBase64Url(base64url) {
   return bytes;
 }
 
+function jsonResponse(payload, status) {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: {
+      "Content-Type": "application/json",
+      "Cache-Control": "no-store",
+    },
+  });
+}
+
 async function verifySignedTimestamp(token, secret) {
   if (!secret) {
     return {
       valid: false,
       status: 500,
-      code: "server_error",
       error: "Server configuration error. Please try again later.",
     };
   }
@@ -52,7 +61,6 @@ async function verifySignedTimestamp(token, secret) {
     return {
       valid: false,
       status: 400,
-      code: "missing_form_token",
       error: "Form security token is missing. Please refresh the page.",
       refreshToken: true,
     };
@@ -63,7 +71,6 @@ async function verifySignedTimestamp(token, secret) {
     return {
       valid: false,
       status: 400,
-      code: "invalid_form_token",
       error: "Invalid form security token. Please refresh the page.",
       refreshToken: true,
     };
@@ -75,7 +82,6 @@ async function verifySignedTimestamp(token, secret) {
     return {
       valid: false,
       status: 400,
-      code: "invalid_form_token",
       error: "Invalid form security token. Please refresh the page.",
       refreshToken: true,
     };
@@ -88,7 +94,6 @@ async function verifySignedTimestamp(token, secret) {
     return {
       valid: false,
       status: 400,
-      code: "invalid_form_token",
       error: "Invalid form security token. Please refresh the page.",
       refreshToken: true,
     };
@@ -114,7 +119,6 @@ async function verifySignedTimestamp(token, secret) {
     return {
       valid: false,
       status: 400,
-      code: "invalid_form_token",
       error: "Invalid form security token. Please refresh the page.",
       refreshToken: true,
     };
@@ -125,7 +129,6 @@ async function verifySignedTimestamp(token, secret) {
     return {
       valid: false,
       status: 400,
-      code: "submitted_too_fast",
       error:
         "Form submitted too quickly. Please wait a few seconds and try again.",
     };
@@ -135,7 +138,6 @@ async function verifySignedTimestamp(token, secret) {
     return {
       valid: false,
       status: 400,
-      code: "form_token_expired",
       error: "Your form session expired. Please try submitting again.",
       refreshToken: true,
     };
@@ -145,34 +147,11 @@ async function verifySignedTimestamp(token, secret) {
 }
 
 export async function onRequestPost(context) {
-  const url = new URL(context.request.url);
-  const baseUrl = `${url.origin}/`;
-
-  const acceptHeader = context.request.headers.get("Accept") || "";
-  const isJsonExpected = acceptHeader.includes("application/json");
-
-  const createResponse = (jsonPayload, status, redirectUrl) => {
-    if (isJsonExpected) {
-      return new Response(JSON.stringify(jsonPayload), {
-        status,
-        headers: {
-          "Content-Type": "application/json",
-          "Cache-Control": "no-store",
-        },
-      });
-    }
-    return Response.redirect(redirectUrl, 303);
-  };
-
   try {
     // 1. Require valid Origin (or Referer fallback) to block cross-origin/scripted POSTs
     const requestHostname = getRequestHostname(context.request);
     if (!ALLOWED_HOSTNAMES.includes(requestHostname)) {
-      return createResponse(
-        { error: "Invalid request origin." },
-        403,
-        `${baseUrl}?status=error&msg=invalid_origin`,
-      );
+      return jsonResponse({ error: "Invalid request origin." }, 403);
     }
 
     const data = await context.request.formData();
@@ -191,10 +170,9 @@ export async function onRequestPost(context) {
 
     // 2. Honeypot check: silently pretend it succeeded so bots don't adapt
     if (honeypot) {
-      return createResponse(
+      return jsonResponse(
         { success: true, message: "Thank you! Your message has been sent." },
         200,
-        `${baseUrl}?status=success`,
       );
     }
 
@@ -204,38 +182,31 @@ export async function onRequestPost(context) {
       context.env.FORM_SIGNING_SECRET,
     );
     if (!timingCheck.valid) {
-      return createResponse(
+      return jsonResponse(
         {
           error: timingCheck.error,
           ...(timingCheck.refreshToken ? { refreshToken: true } : {}),
         },
         timingCheck.status || 400,
-        `${baseUrl}?status=error&msg=${timingCheck.code}`,
       );
     }
 
     // 4. Basic validation, email format & length caps
     if (!name || !email || !message) {
-      return createResponse(
-        { error: "Missing required fields." },
-        400,
-        `${baseUrl}?status=error&msg=missing_fields`,
-      );
+      return jsonResponse({ error: "Missing required fields." }, 400);
     }
 
     if (!EMAIL_REGEX.test(email)) {
-      return createResponse(
+      return jsonResponse(
         { error: "Please enter a valid email address." },
         400,
-        `${baseUrl}?status=error&msg=invalid_email`,
       );
     }
 
     if (name.length > 100 || email.length > 150 || message.length > 5000) {
-      return createResponse(
+      return jsonResponse(
         { error: "Input exceeds maximum allowed length." },
         400,
-        `${baseUrl}?status=error&msg=input_too_long`,
       );
     }
 
@@ -249,10 +220,9 @@ export async function onRequestPost(context) {
         messageWithoutEmails,
       );
     if (hasUrl) {
-      return createResponse(
+      return jsonResponse(
         { error: "Links are not allowed in contact messages." },
         400,
-        `${baseUrl}?status=error&msg=links_not_allowed`,
       );
     }
 
@@ -260,10 +230,9 @@ export async function onRequestPost(context) {
     const turnstileSecretKey = context.env.TURNSTILE_SECRET_KEY;
     if (!turnstileSecretKey) {
       console.error("Missing TURNSTILE_SECRET_KEY environment variable");
-      return createResponse(
+      return jsonResponse(
         { error: "Server configuration error. Please try again later." },
         500,
-        `${baseUrl}?status=error&msg=server_error`,
       );
     }
 
@@ -272,10 +241,9 @@ export async function onRequestPost(context) {
       turnstileResponse.length === 0 ||
       turnstileResponse.length > 2048
     ) {
-      return createResponse(
+      return jsonResponse(
         { error: "Security verification token is missing." },
         400,
-        `${baseUrl}?status=error&msg=missing_token`,
       );
     }
 
@@ -304,10 +272,9 @@ export async function onRequestPost(context) {
       console.error("Turnstile verification request failed", {
         message: verifyErr?.message,
       });
-      return createResponse(
+      return jsonResponse(
         { error: "Security verification failed. Please try again." },
         403,
-        `${baseUrl}?status=error&msg=verification_failed`,
       );
     }
 
@@ -316,10 +283,9 @@ export async function onRequestPost(context) {
       !ALLOWED_HOSTNAMES.includes(verifyResult.hostname) ||
       verifyResult.action !== EXPECTED_TURNSTILE_ACTION
     ) {
-      return createResponse(
+      return jsonResponse(
         { error: "Security verification failed. Please try again." },
         403,
-        `${baseUrl}?status=error&msg=verification_failed`,
       );
     }
 
@@ -329,10 +295,9 @@ export async function onRequestPost(context) {
 
     if (!resendApiKey || !toEmail) {
       console.error("Missing RESEND_API_KEY or CONTACT_EMAIL environment variable");
-      return createResponse(
+      return jsonResponse(
         { error: "Server configuration error. Please try again later." },
         500,
-        `${baseUrl}?status=error&msg=server_error`,
       );
     }
 
@@ -359,10 +324,9 @@ export async function onRequestPost(context) {
     });
 
     if (response.ok) {
-      return createResponse(
+      return jsonResponse(
         { success: true, message: "Thank you! Your message has been sent." },
         200,
-        `${baseUrl}?status=success`,
       );
     }
 
@@ -371,17 +335,15 @@ export async function onRequestPost(context) {
       status: response.status,
       body: errorText,
     });
-    return createResponse(
+    return jsonResponse(
       { error: "Could not send your message right now. Please try again later." },
       500,
-      `${baseUrl}?status=error&msg=email_failed`,
     );
   } catch (err) {
     console.error("Contact form submission error", { message: err?.message });
-    return createResponse(
+    return jsonResponse(
       { error: "A server error occurred. Please try again later." },
       500,
-      `${baseUrl}?status=error&msg=server_error`,
     );
   }
 }

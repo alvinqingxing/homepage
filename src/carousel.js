@@ -1,5 +1,5 @@
 export function initAppsCarousel({ root, prefersReducedMotion }) {
-  if (!root) return null;
+  if (!root) return;
 
   const track = root.querySelector(".apps-track");
   const slides = Array.from(root.querySelectorAll(".app-card"));
@@ -9,7 +9,7 @@ export function initAppsCarousel({ root, prefersReducedMotion }) {
   const dotsContainer = root.querySelector(".carousel-dots");
   const statusEl = root.querySelector(".carousel-status");
 
-  if (!track || slides.length === 0) return null;
+  if (!track || slides.length === 0) return;
 
   const titles = slides.map(
     (slide, index) =>
@@ -197,6 +197,4 @@ export function initAppsCarousel({ root, prefersReducedMotion }) {
   }
 
   refreshLayout();
-
-  return { refreshLayout, goToStop };
 }

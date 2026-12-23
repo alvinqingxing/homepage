@@ -133,7 +133,6 @@
   --surface-bottom: rgba(238, 247, 255, 0.34);
   --surface-card-blur: 3px;
   --surface-nav: rgba(255, 255, 255, 0.42);
-  --surface-nav-blur: 3px;
   --surface-input: rgba(255, 255, 255, 0.56);
   --surface-input-focus: rgba(255, 255, 255, 0.84);
   --surface-card-nested: rgba(255, 255, 255, 0.38);
@@ -369,10 +368,6 @@ a:hover {
   box-shadow: inset 0 0 0 1px var(--nav-active-ring);
 }
 
-#menu a:focus-visible {
-  border-radius: var(--radius-pill);
-}
-
 /* Theme toggle button */
 #themeToggle {
   pointer-events: auto;
@@ -395,14 +390,6 @@ a:hover {
   -webkit-tap-highlight-color: transparent;
   transition: color 0.22s ease, background-color 0.28s ease,
     border-color 0.28s ease, box-shadow 0.28s ease, transform 0.2s ease;
-}
-
-#themeToggle:active {
-  transform: scale(0.95);
-}
-
-#themeToggle:focus-visible {
-  border-radius: 50%;
 }
 
 .theme-icon {
@@ -463,8 +450,7 @@ a:hover {
   box-shadow: var(--shadow-card);
   backdrop-filter: blur(var(--surface-card-blur));
   -webkit-backdrop-filter: blur(var(--surface-card-blur));
-  transition: background 0.3s ease, border-color 0.28s ease,
-    box-shadow 0.28s ease;
+  transition: border-color 0.28s ease, box-shadow 0.28s ease;
 }
 
 .section-card::before {
@@ -854,19 +840,11 @@ h2.display-heading::after {
   height: 1.15rem;
 }
 
-.carousel-btn:active:not(:disabled) {
-  transform: scale(0.95);
-}
-
 .carousel-btn:disabled {
   opacity: 0.36;
   cursor: not-allowed;
   border-color: var(--border-disabled);
   color: var(--text-muted);
-}
-
-.carousel-btn:focus-visible {
-  border-radius: 50%;
 }
 
 .carousel-dots {
@@ -907,7 +885,8 @@ h2.display-heading::after {
   opacity: 1;
 }
 
-.sr-only {
+.sr-only,
+.hp-field {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -1021,16 +1000,6 @@ h2.display-heading::after {
   box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
-.hp-field {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .form-actions {
   display: flex;
   flex-direction: column;
@@ -1059,10 +1028,6 @@ h2.display-heading::after {
   cursor: pointer;
   transition: background-color 0.22s ease, color 0.22s ease,
     border-color 0.22s ease, transform 0.2s ease;
-}
-
-.submit:active:not(:disabled) {
-  transform: translateY(0);
 }
 
 .submit:disabled {
@@ -1184,7 +1149,6 @@ h2.display-heading::after {
   #themeToggle:hover {
     color: var(--accent-bright);
     border-color: var(--border-strong);
-    background-color: var(--surface-nav);
     transform: translateY(-1px);
   }
 
@@ -1261,6 +1225,16 @@ h2.display-heading::after {
     border-color: var(--border-strong);
     transform: translateY(-2px);
   }
+}
+
+/* Press feedback (after @media (hover: hover) so :active overrides :hover) */
+#themeToggle:active,
+.carousel-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.submit:active:not(:disabled) {
+  transform: translateY(0);
 }
 
 /* Container-responsive card enhancements */

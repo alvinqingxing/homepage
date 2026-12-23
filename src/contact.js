@@ -4,27 +4,6 @@ const statusBanner = document.getElementById("formStatusBanner");
 const turnstileEl = document.getElementById("turnstileWidget");
 const formTokenInput = document.getElementById("formToken");
 
-const FALLBACK_MESSAGES = {
-  missing_fields: "Please fill in all required fields.",
-  invalid_email: "Please enter a valid email address.",
-  missing_token:
-    "Security check missing. Please complete the verification widget.",
-  verification_failed: "Security verification failed. Please try again.",
-  links_not_allowed: "Links are not allowed in contact messages.",
-  input_too_long: "Your message exceeds the maximum allowed length.",
-  invalid_origin: "Invalid request origin.",
-  missing_form_token:
-    "Form security token is missing. Please refresh the page.",
-  invalid_form_token: "Invalid form security token. Please refresh the page.",
-  submitted_too_fast:
-    "Please take a moment to complete the form before submitting.",
-  form_token_expired:
-    "Your form session expired. Please refresh and try again.",
-  email_failed:
-    "Could not send your message right now. Please try again later.",
-  server_error: "A server error occurred. Please try again later.",
-};
-
 function showStatus(type, text) {
   if (!statusBanner) return;
   statusBanner.textContent = text;
@@ -52,12 +31,27 @@ function resetTurnstileWidget() {
   }
 }
 
+function handleTurnstileSuccess() {
+  clearStatus();
+  if (submitBtn) submitBtn.disabled = false;
+}
+
+function handleTurnstileExpired() {
+  showStatus("error", "Security verification expired. Please verify again.");
+  resetTurnstileWidget();
+}
+
+function handleTurnstileError() {
+  if (submitBtn) submitBtn.disabled = true;
+  showStatus(
+    "error",
+    "Security widget failed to load. Please refresh or disable strict blockers.",
+  );
+}
+
 export function renderTurnstileWidget(theme = activeTurnstileTheme) {
   activeTurnstileTheme = theme === "light" ? "light" : "dark";
-  if (!turnstileEl) return;
-
-  turnstileEl.dataset.theme = activeTurnstileTheme;
-  if (!window.turnstile) return;
+  if (!turnstileEl || !window.turnstile) return;
 
   if (turnstileWidgetId !== null) {
     try {
@@ -76,9 +70,9 @@ export function renderTurnstileWidget(theme = activeTurnstileTheme) {
     action: turnstileEl.dataset.action || "contact",
     size: turnstileEl.dataset.size || "compact",
     theme: activeTurnstileTheme,
-    callback: window.onTurnstileSuccess,
-    "expired-callback": window.onTurnstileExpired,
-    "error-callback": window.onTurnstileError,
+    callback: handleTurnstileSuccess,
+    "expired-callback": handleTurnstileExpired,
+    "error-callback": handleTurnstileError,
   });
 }
 
@@ -86,9 +80,6 @@ export function setTurnstileTheme(theme) {
   const nextTheme = theme === "light" ? "light" : "dark";
   if (nextTheme === activeTurnstileTheme) return;
   activeTurnstileTheme = nextTheme;
-
-  if (!turnstileEl) return;
-  turnstileEl.dataset.theme = nextTheme;
 
   if (window.turnstile && turnstileWidgetId !== null) {
     renderTurnstileWidget(nextTheme);
@@ -110,53 +101,8 @@ export async function refreshFormToken() {
   }
 }
 
-// Global callbacks referenced by data-* attributes on #turnstileWidget
-window.onTurnstileSuccess = () => {
-  clearStatus();
-  if (submitBtn) submitBtn.disabled = false;
-};
-
-window.onTurnstileExpired = () => {
-  if (submitBtn) submitBtn.disabled = true;
-  showStatus("error", "Security verification expired. Please verify again.");
-  resetTurnstileWidget();
-};
-
-window.onTurnstileError = () => {
-  if (submitBtn) submitBtn.disabled = true;
-  showStatus(
-    "error",
-    "Security widget failed to load. Please refresh or disable strict blockers.",
-  );
-};
-
-// Handle non-JS redirect fallback query params (?status=success / ?status=error&msg=...)
-function handleRedirectQueryParams() {
-  const params = new URLSearchParams(window.location.search);
-  const status = params.get("status");
-  const msgCode = params.get("msg");
-
-  if (status === "success") {
-    showStatus("success", "Thank you! Your message has been sent.");
-  } else if (status === "error") {
-    showStatus(
-      "error",
-      FALLBACK_MESSAGES[msgCode] || "Something went wrong. Please try again.",
-    );
-  }
-
-  if (status) {
-    window.history.replaceState({}, document.title, window.location.pathname);
-    return true;
-  }
-
-  return false;
-}
-
 export function initContactForm() {
-  if (!form) return false;
-
-  const hadRedirectStatus = handleRedirectQueryParams();
+  if (!form) return;
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -235,6 +181,4 @@ export function initContactForm() {
       resetTurnstileWidget();
     }
   });
-
-  return hadRedirectStatus;
 }

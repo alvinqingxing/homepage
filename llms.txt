@@ -13,8 +13,8 @@ Prior to his career in technology, Alvin worked in academia. He holds an M.A. in
 
 ## Apps
 * [Go Dojo](https://go-dojo.org/) — Learn and practice Go with interactive tactical puzzles, AI matches, and post-game analysis.
-* [Big Two](https://big-two.org/) — Play the classic Hong Kong Big Two climbing card game against AI opponents.
-* [Mahjong Dojo](https://mahjong-dojo.org/) — Learn and practice Mahjong with interactive gameplay and guided training against AI.
+* [Big Two](https://big-two.org/) — Play the classic Chinese climbing card game 鋤大弟 (chor dai di), also known as Big Two.
+* [Mahjong Dojo](https://mahjong-dojo.org/) — Learn and practice Mahjong with interactive gameplay and guided training.
 * [Stillness](https://mindfulnesstimer.org/) — A calm, distraction-free mindfulness and meditation timer for daily sitting practice.
 
 ## Online Profiles

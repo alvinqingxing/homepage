@@ -399,9 +399,13 @@ export function initTwilightBackground({
 
   let rafId = null;
   let fallbackActive = false;
+  const listenerController = new AbortController();
+  const { signal } = listenerController;
 
   function enableFallback() {
+    if (fallbackActive) return;
     fallbackActive = true;
+    listenerController.abort();
     if (rafId !== null) {
       cancelAnimationFrame(rafId);
       rafId = null;
@@ -424,10 +428,14 @@ export function initTwilightBackground({
     return noopController;
   }
 
-  canvas.addEventListener("webglcontextlost", (event) => {
-    event.preventDefault();
-    enableFallback();
-  });
+  canvas.addEventListener(
+    "webglcontextlost",
+    (event) => {
+      event.preventDefault();
+      enableFallback();
+    },
+    { signal },
+  );
 
   function createShader(type, source) {
     const shader = gl.createShader(type);
@@ -532,10 +540,14 @@ export function initTwilightBackground({
     state.pyTarget = 0;
   }
 
-  window.addEventListener("scroll", handleScroll, { passive: true });
-  window.addEventListener("pointermove", handlePointerMove, { passive: true });
+  window.addEventListener("scroll", handleScroll, { passive: true, signal });
+  window.addEventListener("pointermove", handlePointerMove, {
+    passive: true,
+    signal,
+  });
   document.addEventListener("pointerleave", handlePointerLeave, {
     passive: true,
+    signal,
   });
 
   function drawFrame() {
@@ -549,6 +561,7 @@ export function initTwilightBackground({
   }
 
   function resizeCanvas() {
+    if (fallbackActive) return;
     const dprCap = window.innerWidth < 768 ? 1.0 : 1.5;
     const dpr = Math.min(window.devicePixelRatio || 1.0, dprCap);
     const targetWidth = Math.max(1, Math.floor(window.innerWidth * dpr));
@@ -567,13 +580,13 @@ export function initTwilightBackground({
     }
   }
 
-  window.addEventListener("resize", resizeCanvas, { passive: true });
+  window.addEventListener("resize", resizeCanvas, { passive: true, signal });
   resizeCanvas();
 
   let lastTimestamp = 0;
 
   function render(time) {
-    if (document.hidden || prefersReducedMotion.matches) {
+    if (fallbackActive || document.hidden || prefersReducedMotion.matches) {
       rafId = null;
       return;
     }
@@ -603,39 +616,52 @@ export function initTwilightBackground({
   }
 
   function startLoop() {
-    if (rafId !== null || document.hidden || prefersReducedMotion.matches) {
+    if (
+      fallbackActive ||
+      rafId !== null ||
+      document.hidden ||
+      prefersReducedMotion.matches
+    ) {
       return;
     }
     lastTimestamp = 0;
     rafId = requestAnimationFrame(render);
   }
 
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) {
-      if (rafId !== null) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+      if (document.hidden) {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        lastTimestamp = 0;
+      } else {
+        startLoop();
       }
-      lastTimestamp = 0;
-    } else {
-      startLoop();
-    }
-  });
+    },
+    { signal },
+  );
 
-  prefersReducedMotion.addEventListener("change", () => {
-    if (prefersReducedMotion.matches) {
-      if (rafId !== null) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
+  prefersReducedMotion.addEventListener(
+    "change",
+    () => {
+      if (prefersReducedMotion.matches) {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        state.px = 0;
+        state.py = 0;
+        state.themeCurrent = state.themeTarget;
+        drawFrame();
+      } else {
+        startLoop();
       }
-      state.px = 0;
-      state.py = 0;
-      state.themeCurrent = state.themeTarget;
-      drawFrame();
-    } else {
-      startLoop();
-    }
-  });
+    },
+    { signal },
+  );
 
   canvas.style.opacity = "1";
   if (prefersReducedMotion.matches) {
@@ -646,6 +672,7 @@ export function initTwilightBackground({
 
   return {
     setTheme(nextTheme) {
+      if (fallbackActive) return;
       state.themeTarget = nextTheme === "light" ? 1.0 : 0.0;
       if (prefersReducedMotion.matches || document.hidden) {
         state.themeCurrent = state.themeTarget;

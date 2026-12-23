@@ -1,11 +1,11 @@
-import { initAppsCarousel } from "./carousel.js?v=1";
+import { initAppsCarousel } from "./carousel.js?v=2";
 import {
   initContactForm,
   refreshFormToken,
   renderTurnstileWidget,
   setTurnstileTheme,
-} from "./contact.js?v=5";
-import { initTwilightBackground } from "./shader.js?v=6";
+} from "./contact.js?v=6";
+import { initTwilightBackground } from "./shader.js?v=7";
 
 const prefersReducedMotion = window.matchMedia(
   "(prefers-reduced-motion: reduce)",
@@ -32,7 +32,7 @@ function syncThemeToggleUi(theme) {
   themeToggleBtn.setAttribute("aria-pressed", String(isLight));
 }
 
-function applyTheme(nextTheme, { persist = true } = {}) {
+function applyTheme(nextTheme) {
   currentTheme = nextTheme === "light" ? "light" : "dark";
 
   if (currentTheme === "light") {
@@ -45,12 +45,10 @@ function applyTheme(nextTheme, { persist = true } = {}) {
     themeColorMeta.setAttribute("content", THEME_COLORS[currentTheme]);
   }
 
-  if (persist) {
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, currentTheme);
-    } catch {
-      // Ignore storage errors in private browsing or restricted contexts
-    }
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, currentTheme);
+  } catch {
+    // Ignore storage errors in private browsing or restricted contexts
   }
 
   syncThemeToggleUi(currentTheme);
@@ -83,7 +81,7 @@ const sectionList = [
   { key: "contact", el: document.getElementById("contact"), nav: document.getElementById("contactMenuItem") },
 ].filter((item) => item.el && item.nav);
 
-const contactEl = document.getElementById("contact");
+const contactEl = sectionList.find((item) => item.key === "contact")?.el || null;
 
 let turnstileLoaded = false;
 let contactObserver = null;
@@ -169,25 +167,16 @@ sectionList.forEach(({ key, nav }) => {
   });
 });
 
-// Initialize contact form first so any ?status=... redirect param is processed
-const hadRedirectStatus = initContactForm();
+initContactForm();
 
-if (hadRedirectStatus && contactEl) {
+const initialHashKey = window.location.hash.slice(1);
+if (initialHashKey === "contact") {
   loadTurnstile();
   setActiveNav("contact");
-  contactEl.scrollIntoView({
-    behavior: prefersReducedMotion.matches ? "auto" : "smooth",
-  });
+} else if (sectionList.some((s) => s.key === initialHashKey)) {
+  setActiveNav(initialHashKey);
 } else {
-  const initialHashKey = window.location.hash.slice(1);
-  if (initialHashKey === "contact") {
-    loadTurnstile();
-    setActiveNav("contact");
-  } else if (sectionList.some((s) => s.key === initialHashKey)) {
-    setActiveNav(initialHashKey);
-  } else {
-    updateActiveSectionFromScroll();
-  }
+  updateActiveSectionFromScroll();
 }
 
 window.addEventListener("hashchange", () => {
