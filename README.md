@@ -35,9 +35,18 @@ Built with vanilla web technologies and Cloudflare Pages for minimal overhead:
 ├── _headers            # CSP, security, and cache headers
 ├── 404.html            # Custom 404 page
 ├── index.html          # Main entry point
+├── LICENSE             # MIT License (source code)
 ├── llms.txt            # AI context guide for automated agents
 ├── robots.txt          # Crawler directives
 ├── site.webmanifest    # Web app manifest
 ├── sitemap.xml         # XML sitemap
 └── README.md           # Project documentation
 ```
+
+---
+
+## License
+
+* **Source Code:** The source code in this repository (`src/`, `functions/`, `background/`, `_headers`, and page templates) is licensed under the [MIT License](LICENSE).
+* **Personal Content & Imagery:** Personal copy and biographical text (`index.html`, `llms.txt`), portrait images (`images/Alvin.*`), book covers (`images/Cambodia.*`, `images/SEA.*`), and personal favicons/branding are **All Rights Reserved** and may not be reused or redistributed without permission.
+* **Third-Party Assets:** Self-hosted fonts in `fonts/` (`Inter`, `Josefin Sans`, `Limelight`) are licensed under the SIL Open Font License (OFL) 1.1. Third-party brand icons (`amazon.svg`, `github.svg`, `google.svg`, `linkedin.svg`) remain the property and trademarks of their respective owners.
