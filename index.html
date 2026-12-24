@@ -66,7 +66,7 @@
       crossorigin
     />
 
-    <link rel="stylesheet" href="/src/styles.css?v=14" />
+    <link rel="stylesheet" href="/src/styles.css?v=15" />
 
     <script type="application/ld+json">
       {
@@ -316,578 +316,603 @@
       <section id="apps" class="section-card" aria-labelledby="apps-heading">
         <h2 id="apps-heading" class="display-heading">My Apps</h2>
 
-        <div
-          class="apps-carousel"
-          role="region"
-          aria-roledescription="carousel"
-          aria-labelledby="apps-heading"
-        >
-          <div class="apps-track" tabindex="0">
-            <article
-              class="app-card"
-              role="group"
-              aria-roledescription="slide"
-              aria-label="1 of 5: Go Dojo"
+        <div class="apps-grid">
+          <article class="app-card">
+            <a
+              class="app-primary"
+              href="https://go-dojo.org/"
+              target="_blank"
+              rel="noopener"
+              aria-labelledby="app-title-go-dojo"
+              aria-describedby="app-desc-go-dojo"
             >
-              <a
-                class="app-primary"
-                href="https://go-dojo.org/"
-                target="_blank"
-                rel="noopener"
-                aria-labelledby="app-title-go-dojo"
-                aria-describedby="app-desc-go-dojo"
-              >
-                <span class="app-header">
-                  <span class="app-emblem" aria-hidden="true">
-                    <svg
-                      viewBox="0 0 64 64"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <rect
-                        x="6"
-                        y="6"
-                        width="52"
-                        height="52"
-                        rx="10"
-                        fill="#0b1a33"
-                        stroke="#e5b963"
-                        stroke-opacity="0.35"
-                        stroke-width="1.5"
-                      />
-                      <path
-                        d="M18 14V50M32 14V50M46 14V50M14 18H50M14 32H50M14 46H50"
-                        stroke="#e5b963"
-                        stroke-opacity="0.32"
-                        stroke-width="1.2"
-                      />
-                      <circle
-                        cx="25"
-                        cy="25"
-                        r="8.5"
-                        fill="#0d1320"
-                        stroke="#5b7aa8"
-                        stroke-opacity="0.55"
-                        stroke-width="1.2"
-                      />
-                      <circle
-                        cx="22.5"
-                        cy="22.5"
-                        r="2.2"
-                        fill="#89a8d6"
-                        fill-opacity="0.45"
-                      />
-                      <circle cx="39" cy="39" r="8.5" fill="#f5efe2" />
-                      <circle cx="36.5" cy="36.5" r="2.4" fill="#ffffff" />
-                    </svg>
-                  </span>
-                  <span class="app-meta">
-                    <span id="app-title-go-dojo" class="app-title"
-                      >Go Dojo</span
-                    >
-                    <span class="app-url">go-dojo.org</span>
-                  </span>
-                  <span class="app-arrow" aria-hidden="true">&#8599;</span>
+              <span class="app-header">
+                <span class="app-emblem" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 64 64"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <rect
+                      x="6"
+                      y="6"
+                      width="52"
+                      height="52"
+                      rx="10"
+                      fill="#0b1a33"
+                      stroke="#e5b963"
+                      stroke-opacity="0.35"
+                      stroke-width="1.5"
+                    />
+                    <path
+                      d="M18 14V50M32 14V50M46 14V50M14 18H50M14 32H50M14 46H50"
+                      stroke="#e5b963"
+                      stroke-opacity="0.32"
+                      stroke-width="1.2"
+                    />
+                    <circle
+                      cx="25"
+                      cy="25"
+                      r="8.5"
+                      fill="#0d1320"
+                      stroke="#5b7aa8"
+                      stroke-opacity="0.55"
+                      stroke-width="1.2"
+                    />
+                    <circle
+                      cx="22.5"
+                      cy="22.5"
+                      r="2.2"
+                      fill="#89a8d6"
+                      fill-opacity="0.45"
+                    />
+                    <circle cx="39" cy="39" r="8.5" fill="#f5efe2" />
+                    <circle cx="36.5" cy="36.5" r="2.4" fill="#ffffff" />
+                  </svg>
                 </span>
-                <span id="app-desc-go-dojo" class="app-description">
-                  Learn and practice Go with interactive tactical puzzles, AI
-                  matches, and post-game analysis.
+                <span class="app-meta">
+                  <span id="app-title-go-dojo" class="app-title"
+                    >Go Dojo</span
+                  >
+                  <span class="app-url">go-dojo.org</span>
                 </span>
-              </a>
-              <a
-                class="app-repo"
-                href="https://github.com/alvinqingxing/go-dojo"
-                target="_blank"
-                rel="noopener"
-                aria-label="Source on GitHub for Go Dojo"
-              >
-                <span class="icon icon-github" aria-hidden="true"></span>
-                <span class="app-repo-label">Source on GitHub</span>
-                <span class="app-repo-arrow" aria-hidden="true">&#8599;</span>
-              </a>
-            </article>
+                <span class="app-arrow" aria-hidden="true">&#8599;</span>
+              </span>
+              <span id="app-desc-go-dojo" class="app-description">
+                Learn and practice Go with interactive tactical puzzles, AI
+                matches, and post-game analysis.
+              </span>
+            </a>
+            <a
+              class="app-repo"
+              href="https://github.com/alvinqingxing/go-dojo"
+              target="_blank"
+              rel="noopener"
+              aria-label="Source on GitHub for Go Dojo"
+            >
+              <span class="icon icon-github" aria-hidden="true"></span>
+              <span class="app-repo-label">Source on GitHub</span>
+              <span class="app-repo-arrow" aria-hidden="true">&#8599;</span>
+            </a>
+          </article>
 
-            <article
-              class="app-card"
-              role="group"
-              aria-roledescription="slide"
-              aria-label="2 of 5: Big Two"
+          <article class="app-card">
+            <a
+              class="app-primary"
+              href="https://big-two.org/"
+              target="_blank"
+              rel="noopener"
+              aria-labelledby="app-title-big-two"
+              aria-describedby="app-desc-big-two"
             >
-              <a
-                class="app-primary"
-                href="https://big-two.org/"
-                target="_blank"
-                rel="noopener"
-                aria-labelledby="app-title-big-two"
-                aria-describedby="app-desc-big-two"
-              >
-                <span class="app-header">
-                  <span class="app-emblem" aria-hidden="true">
-                    <svg
-                      viewBox="0 0 64 64"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
+              <span class="app-header">
+                <span class="app-emblem" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 64 64"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <rect
+                      x="6"
+                      y="6"
+                      width="52"
+                      height="52"
+                      rx="10"
+                      fill="#0b1a33"
+                      stroke="#e5b963"
+                      stroke-opacity="0.35"
+                      stroke-width="1.5"
+                    />
+                    <rect
+                      x="15"
+                      y="16"
+                      width="22"
+                      height="30"
+                      rx="3.5"
+                      transform="rotate(-10 15 16)"
+                      fill="#152b4f"
+                      stroke="#e5b963"
+                      stroke-opacity="0.45"
+                      stroke-width="1.2"
+                    />
+                    <rect
+                      x="25"
+                      y="15"
+                      width="24"
+                      height="33"
+                      rx="3.5"
+                      transform="rotate(6 25 15)"
+                      fill="#f5efe2"
+                      stroke="#e5b963"
+                      stroke-width="1.2"
+                    />
+                    <text
+                      x="31"
+                      y="29"
+                      transform="rotate(6 31 29)"
+                      fill="#0b182e"
+                      font-family="Inter, system-ui, sans-serif"
+                      font-size="11"
+                      font-weight="700"
                     >
-                      <rect
-                        x="6"
-                        y="6"
-                        width="52"
-                        height="52"
-                        rx="10"
-                        fill="#0b1a33"
-                        stroke="#e5b963"
-                        stroke-opacity="0.35"
-                        stroke-width="1.5"
-                      />
-                      <rect
-                        x="15"
-                        y="16"
-                        width="22"
-                        height="30"
-                        rx="3.5"
-                        transform="rotate(-10 15 16)"
-                        fill="#152b4f"
-                        stroke="#e5b963"
-                        stroke-opacity="0.45"
-                        stroke-width="1.2"
-                      />
-                      <rect
-                        x="25"
-                        y="15"
-                        width="24"
-                        height="33"
-                        rx="3.5"
-                        transform="rotate(6 25 15)"
-                        fill="#f5efe2"
-                        stroke="#e5b963"
-                        stroke-width="1.2"
-                      />
-                      <text
-                        x="31"
-                        y="29"
-                        transform="rotate(6 31 29)"
-                        fill="#0b182e"
-                        font-family="Inter, system-ui, sans-serif"
-                        font-size="11"
-                        font-weight="700"
-                      >
-                        2
-                      </text>
-                      <path
-                        d="M37 32C37 32 31.5 36.2 31.5 39.2C31.5 40.9 32.8 42 34.3 42C35.4 42 36.2 41.4 36.6 40.7L35.4 44.2H38.6L37.4 40.7C37.8 41.4 38.6 42 39.7 42C41.2 42 42.5 40.9 42.5 39.2C42.5 36.2 37 32 37 32Z"
-                        transform="rotate(6 37 38)"
-                        fill="#0b182e"
-                      />
-                    </svg>
-                  </span>
-                  <span class="app-meta">
-                    <span id="app-title-big-two" class="app-title"
-                      >Big Two</span
-                    >
-                    <span class="app-url">big-two.org</span>
-                  </span>
-                  <span class="app-arrow" aria-hidden="true">&#8599;</span>
+                      2
+                    </text>
+                    <path
+                      d="M37 32C37 32 31.5 36.2 31.5 39.2C31.5 40.9 32.8 42 34.3 42C35.4 42 36.2 41.4 36.6 40.7L35.4 44.2H38.6L37.4 40.7C37.8 41.4 38.6 42 39.7 42C41.2 42 42.5 40.9 42.5 39.2C42.5 36.2 37 32 37 32Z"
+                      transform="rotate(6 37 38)"
+                      fill="#0b182e"
+                    />
+                  </svg>
                 </span>
-                <span id="app-desc-big-two" class="app-description">
-                  Play the classic Chinese climbing card game 鋤大弟 (chor dai di), also known as Big Two.
+                <span class="app-meta">
+                  <span id="app-title-big-two" class="app-title"
+                    >Big Two</span
+                  >
+                  <span class="app-url">big-two.org</span>
                 </span>
-              </a>
-              <a
-                class="app-repo"
-                href="https://github.com/alvinqingxing/big-two"
-                target="_blank"
-                rel="noopener"
-                aria-label="Source on GitHub for Big Two"
-              >
-                <span class="icon icon-github" aria-hidden="true"></span>
-                <span class="app-repo-label">Source on GitHub</span>
-                <span class="app-repo-arrow" aria-hidden="true">&#8599;</span>
-              </a>
-            </article>
+                <span class="app-arrow" aria-hidden="true">&#8599;</span>
+              </span>
+              <span id="app-desc-big-two" class="app-description">
+                Play the classic Chinese climbing card game 鋤大弟 (chor dai di), also known as Big Two.
+              </span>
+            </a>
+            <a
+              class="app-repo"
+              href="https://github.com/alvinqingxing/big-two"
+              target="_blank"
+              rel="noopener"
+              aria-label="Source on GitHub for Big Two"
+            >
+              <span class="icon icon-github" aria-hidden="true"></span>
+              <span class="app-repo-label">Source on GitHub</span>
+              <span class="app-repo-arrow" aria-hidden="true">&#8599;</span>
+            </a>
+          </article>
 
-            <article
-              class="app-card"
-              role="group"
-              aria-roledescription="slide"
-              aria-label="3 of 5: Mahjong Dojo"
+          <article class="app-card">
+            <a
+              class="app-primary"
+              href="https://mahjong-dojo.org/"
+              target="_blank"
+              rel="noopener"
+              aria-labelledby="app-title-mahjong-dojo"
+              aria-describedby="app-desc-mahjong-dojo"
             >
-              <a
-                class="app-primary"
-                href="https://mahjong-dojo.org/"
-                target="_blank"
-                rel="noopener"
-                aria-labelledby="app-title-mahjong-dojo"
-                aria-describedby="app-desc-mahjong-dojo"
-              >
-                <span class="app-header">
-                  <span class="app-emblem" aria-hidden="true">
-                    <svg
-                      viewBox="0 0 64 64"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <rect
-                        x="6"
-                        y="6"
-                        width="52"
-                        height="52"
-                        rx="10"
-                        fill="#0b1a33"
+              <span class="app-header">
+                <span class="app-emblem" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 64 64"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <rect
+                      x="6"
+                      y="6"
+                      width="52"
+                      height="52"
+                      rx="10"
+                      fill="#0b1a33"
+                      stroke="#e5b963"
+                      stroke-opacity="0.35"
+                      stroke-width="1.5"
+                    />
+                    <rect
+                      x="20"
+                      y="15.5"
+                      width="27"
+                      height="35"
+                      rx="4.5"
+                      fill="#152b4f"
+                      stroke="#e5b963"
+                      stroke-opacity="0.5"
+                      stroke-width="1.2"
+                    />
+                    <rect
+                      x="17"
+                      y="12.5"
+                      width="27"
+                      height="35"
+                      rx="4.5"
+                      fill="#f5efe2"
+                      stroke="#e5b963"
+                      stroke-width="1.2"
+                    />
+                    <rect
+                      x="19.5"
+                      y="15"
+                      width="22"
+                      height="30"
+                      rx="2.5"
+                      stroke="#e5b963"
+                      stroke-opacity="0.35"
+                      stroke-width="0.9"
+                    />
+                    <rect
+                      x="24"
+                      y="23"
+                      width="13"
+                      height="9"
+                      rx="1.2"
+                      stroke="#b63434"
+                      stroke-width="2.4"
+                    />
+                    <path
+                      d="M30.5 18.5V41.5"
+                      stroke="#b63434"
+                      stroke-width="2.5"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </span>
+                <span class="app-meta">
+                  <span id="app-title-mahjong-dojo" class="app-title"
+                    >Mahjong Dojo</span
+                  >
+                  <span class="app-url">mahjong-dojo.org</span>
+                </span>
+                <span class="app-arrow" aria-hidden="true">&#8599;</span>
+              </span>
+              <span id="app-desc-mahjong-dojo" class="app-description">
+                Learn and practice Mahjong with interactive gameplay and
+                guided training.
+              </span>
+            </a>
+            <a
+              class="app-repo"
+              href="https://github.com/alvinqingxing/mahjong-dojo"
+              target="_blank"
+              rel="noopener"
+              aria-label="Source on GitHub for Mahjong Dojo"
+            >
+              <span class="icon icon-github" aria-hidden="true"></span>
+              <span class="app-repo-label">Source on GitHub</span>
+              <span class="app-repo-arrow" aria-hidden="true">&#8599;</span>
+            </a>
+          </article>
+
+          <article class="app-card">
+            <a
+              class="app-primary"
+              href="https://mindfulnesstimer.org/"
+              target="_blank"
+              rel="noopener"
+              aria-labelledby="app-title-stillness"
+              aria-describedby="app-desc-stillness"
+            >
+              <span class="app-header">
+                <span class="app-emblem" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 64 64"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <rect
+                      x="6"
+                      y="6"
+                      width="52"
+                      height="52"
+                      rx="10"
+                      fill="#0b1a33"
+                      stroke="#e5b963"
+                      stroke-opacity="0.35"
+                      stroke-width="1.5"
+                    />
+                    <circle
+                      cx="32"
+                      cy="32"
+                      r="18"
+                      stroke="#e5b963"
+                      stroke-opacity="0.24"
+                      stroke-width="1.5"
+                    />
+                    <path
+                      d="M32 14A18 18 0 1 1 16.41 41"
+                      stroke="#e5b963"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                    />
+                    <circle cx="16.41" cy="41" r="2.3" fill="#f6d794" />
+                    <path
+                      d="M32 40C24 40 19.5 35.5 20.5 29C26 29.5 30.5 33.5 32 40Z"
+                      fill="#152b4f"
+                      stroke="#e5b963"
+                      stroke-opacity="0.7"
+                      stroke-width="1.15"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M32 40C40 40 44.5 35.5 43.5 29C38 29.5 33.5 33.5 32 40Z"
+                      fill="#152b4f"
+                      stroke="#e5b963"
+                      stroke-opacity="0.7"
+                      stroke-width="1.15"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M32 21.5C36.8 26.5 37.5 34.5 32 40.5C26.5 34.5 27.2 26.5 32 21.5Z"
+                      fill="#f5efe2"
+                      stroke="#e5b963"
+                      stroke-width="1.15"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M26 43.5H38"
+                      stroke="#e5b963"
+                      stroke-opacity="0.55"
+                      stroke-width="1.2"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </span>
+                <span class="app-meta">
+                  <span id="app-title-stillness" class="app-title"
+                    >Stillness</span
+                  >
+                  <span class="app-url">mindfulnesstimer.org</span>
+                </span>
+                <span class="app-arrow" aria-hidden="true">&#8599;</span>
+              </span>
+              <span id="app-desc-stillness" class="app-description">
+                A calm, distraction-free mindfulness and meditation timer for
+                daily sitting practice.
+              </span>
+            </a>
+            <a
+              class="app-repo"
+              href="https://github.com/alvinqingxing/stillness"
+              target="_blank"
+              rel="noopener"
+              aria-label="Source on GitHub for Stillness"
+            >
+              <span class="icon icon-github" aria-hidden="true"></span>
+              <span class="app-repo-label">Source on GitHub</span>
+              <span class="app-repo-arrow" aria-hidden="true">&#8599;</span>
+            </a>
+          </article>
+
+          <article class="app-card">
+            <a
+              class="app-primary"
+              href="https://ares-atlas.com/"
+              target="_blank"
+              rel="noopener"
+              aria-labelledby="app-title-ares-atlas"
+              aria-describedby="app-desc-ares-atlas"
+            >
+              <span class="app-header">
+                <span class="app-emblem" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 64 64"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <defs>
+                      <clipPath id="app-emblem-ares-atlas-clip">
+                        <circle cx="32" cy="32" r="13.2" />
+                      </clipPath>
+                    </defs>
+                    <rect
+                      x="6"
+                      y="6"
+                      width="52"
+                      height="52"
+                      rx="10"
+                      fill="#0b1a33"
+                      stroke="#e5b963"
+                      stroke-opacity="0.35"
+                      stroke-width="1.5"
+                    />
+                    <g transform="rotate(-24 32 32)">
+                      <path
+                        d="M10 32A22 7.5 0 0 1 54 32"
                         stroke="#e5b963"
-                        stroke-opacity="0.35"
-                        stroke-width="1.5"
-                      />
-                      <rect
-                        x="20"
-                        y="15.5"
-                        width="27"
-                        height="35"
-                        rx="4.5"
-                        fill="#152b4f"
-                        stroke="#e5b963"
-                        stroke-opacity="0.5"
+                        stroke-opacity="0.4"
                         stroke-width="1.2"
                       />
-                      <rect
-                        x="17"
-                        y="12.5"
-                        width="27"
-                        height="35"
-                        rx="4.5"
+                      <circle cx="15" cy="27.2" r="1.5" fill="#f5efe2" />
+                    </g>
+                    <circle cx="32" cy="32" r="13.5" fill="#8c371c" />
+                    <g clip-path="url(#app-emblem-ares-atlas-clip)">
+                      <circle cx="28.5" cy="28.5" r="13.5" fill="#c85a32" />
+                      <ellipse
+                        cx="32"
+                        cy="20"
+                        rx="5.5"
+                        ry="2.2"
                         fill="#f5efe2"
-                        stroke="#e5b963"
-                        stroke-width="1.2"
+                        fill-opacity="0.65"
                       />
-                      <rect
-                        x="19.5"
-                        y="15"
-                        width="22"
-                        height="30"
-                        rx="2.5"
-                        stroke="#e5b963"
-                        stroke-opacity="0.35"
+                      <ellipse
+                        cx="32"
+                        cy="32"
+                        rx="13.5"
+                        ry="4.5"
+                        stroke="#f5efe2"
+                        stroke-opacity="0.28"
                         stroke-width="0.9"
                       />
-                      <rect
-                        x="24"
-                        y="23"
-                        width="13"
-                        height="9"
-                        rx="1.2"
-                        stroke="#b63434"
-                        stroke-width="2.4"
-                      />
-                      <path
-                        d="M30.5 18.5V41.5"
-                        stroke="#b63434"
-                        stroke-width="2.5"
-                        stroke-linecap="round"
-                      />
-                    </svg>
-                  </span>
-                  <span class="app-meta">
-                    <span id="app-title-mahjong-dojo" class="app-title"
-                      >Mahjong Dojo</span
-                    >
-                    <span class="app-url">mahjong-dojo.org</span>
-                  </span>
-                  <span class="app-arrow" aria-hidden="true">&#8599;</span>
-                </span>
-                <span id="app-desc-mahjong-dojo" class="app-description">
-                  Learn and practice Mahjong with interactive gameplay and
-                  guided training.
-                </span>
-              </a>
-              <a
-                class="app-repo"
-                href="https://github.com/alvinqingxing/mahjong-dojo"
-                target="_blank"
-                rel="noopener"
-                aria-label="Source on GitHub for Mahjong Dojo"
-              >
-                <span class="icon icon-github" aria-hidden="true"></span>
-                <span class="app-repo-label">Source on GitHub</span>
-                <span class="app-repo-arrow" aria-hidden="true">&#8599;</span>
-              </a>
-            </article>
-
-            <article
-              class="app-card"
-              role="group"
-              aria-roledescription="slide"
-              aria-label="4 of 5: Stillness"
-            >
-              <a
-                class="app-primary"
-                href="https://mindfulnesstimer.org/"
-                target="_blank"
-                rel="noopener"
-                aria-labelledby="app-title-stillness"
-                aria-describedby="app-desc-stillness"
-              >
-                <span class="app-header">
-                  <span class="app-emblem" aria-hidden="true">
-                    <svg
-                      viewBox="0 0 64 64"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <rect
-                        x="6"
-                        y="6"
-                        width="52"
-                        height="52"
-                        rx="10"
-                        fill="#0b1a33"
-                        stroke="#e5b963"
-                        stroke-opacity="0.35"
-                        stroke-width="1.5"
-                      />
-                      <circle
+                      <ellipse
                         cx="32"
                         cy="32"
-                        r="18"
-                        stroke="#e5b963"
-                        stroke-opacity="0.24"
-                        stroke-width="1.5"
+                        rx="5.5"
+                        ry="13.5"
+                        stroke="#f5efe2"
+                        stroke-opacity="0.28"
+                        stroke-width="0.9"
                       />
+                    </g>
+                    <circle
+                      cx="32"
+                      cy="32"
+                      r="13.5"
+                      stroke="#e5b963"
+                      stroke-opacity="0.6"
+                      stroke-width="1.2"
+                    />
+                    <g transform="rotate(-24 32 32)">
                       <path
-                        d="M32 14A18 18 0 1 1 16.41 41"
+                        d="M54 32A22 7.5 0 0 1 10 32"
                         stroke="#e5b963"
-                        stroke-width="2"
-                        stroke-linecap="round"
+                        stroke-opacity="0.8"
+                        stroke-width="1.35"
                       />
-                      <circle cx="16.41" cy="41" r="2.3" fill="#f6d794" />
-                      <path
-                        d="M32 40C24 40 19.5 35.5 20.5 29C26 29.5 30.5 33.5 32 40Z"
-                        fill="#152b4f"
-                        stroke="#e5b963"
-                        stroke-opacity="0.7"
-                        stroke-width="1.15"
-                        stroke-linejoin="round"
-                      />
-                      <path
-                        d="M32 40C40 40 44.5 35.5 43.5 29C38 29.5 33.5 33.5 32 40Z"
-                        fill="#152b4f"
-                        stroke="#e5b963"
-                        stroke-opacity="0.7"
-                        stroke-width="1.15"
-                        stroke-linejoin="round"
-                      />
-                      <path
-                        d="M32 21.5C36.8 26.5 37.5 34.5 32 40.5C26.5 34.5 27.2 26.5 32 21.5Z"
-                        fill="#f5efe2"
-                        stroke="#e5b963"
-                        stroke-width="1.15"
-                        stroke-linejoin="round"
-                      />
-                      <path
-                        d="M26 43.5H38"
-                        stroke="#e5b963"
-                        stroke-opacity="0.55"
-                        stroke-width="1.2"
-                        stroke-linecap="round"
-                      />
-                    </svg>
-                  </span>
-                  <span class="app-meta">
-                    <span id="app-title-stillness" class="app-title"
-                      >Stillness</span
-                    >
-                    <span class="app-url">mindfulnesstimer.org</span>
-                  </span>
-                  <span class="app-arrow" aria-hidden="true">&#8599;</span>
+                      <circle cx="48" cy="37.1" r="2.1" fill="#f6d794" />
+                    </g>
+                  </svg>
                 </span>
-                <span id="app-desc-stillness" class="app-description">
-                  A calm, distraction-free mindfulness and meditation timer for
-                  daily sitting practice.
+                <span class="app-meta">
+                  <span id="app-title-ares-atlas" class="app-title"
+                    >Ares Atlas</span
+                  >
+                  <span class="app-url">ares-atlas.com</span>
                 </span>
-              </a>
-              <a
-                class="app-repo"
-                href="https://github.com/alvinqingxing/stillness"
-                target="_blank"
-                rel="noopener"
-                aria-label="Source on GitHub for Stillness"
-              >
-                <span class="icon icon-github" aria-hidden="true"></span>
-                <span class="app-repo-label">Source on GitHub</span>
-                <span class="app-repo-arrow" aria-hidden="true">&#8599;</span>
-              </a>
-            </article>
-
-            <article
-              class="app-card"
-              role="group"
-              aria-roledescription="slide"
-              aria-label="5 of 5: Ares Atlas"
+                <span class="app-arrow" aria-hidden="true">&#8599;</span>
+              </span>
+              <span id="app-desc-ares-atlas" class="app-description">
+                An interactive 3D map of Mars's terraforming, settlements, and
+                megastructures across Kim Stanley Robinson's Mars trilogy.
+              </span>
+            </a>
+            <a
+              class="app-repo"
+              href="https://github.com/alvinqingxing/ares-atlas"
+              target="_blank"
+              rel="noopener"
+              aria-label="Source on GitHub for Ares Atlas"
             >
-              <a
-                class="app-primary"
-                href="https://ares-atlas.com/"
-                target="_blank"
-                rel="noopener"
-                aria-labelledby="app-title-ares-atlas"
-                aria-describedby="app-desc-ares-atlas"
-              >
-                <span class="app-header">
-                  <span class="app-emblem" aria-hidden="true">
-                    <svg
-                      viewBox="0 0 64 64"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <defs>
-                        <clipPath id="app-emblem-ares-atlas-clip">
-                          <circle cx="32" cy="32" r="13.2" />
-                        </clipPath>
-                      </defs>
-                      <rect
-                        x="6"
-                        y="6"
-                        width="52"
-                        height="52"
-                        rx="10"
-                        fill="#0b1a33"
-                        stroke="#e5b963"
-                        stroke-opacity="0.35"
-                        stroke-width="1.5"
-                      />
-                      <g transform="rotate(-24 32 32)">
-                        <path
-                          d="M10 32A22 7.5 0 0 1 54 32"
-                          stroke="#e5b963"
-                          stroke-opacity="0.4"
-                          stroke-width="1.2"
-                        />
-                        <circle cx="15" cy="27.2" r="1.5" fill="#f5efe2" />
-                      </g>
-                      <circle cx="32" cy="32" r="13.5" fill="#8c371c" />
-                      <g clip-path="url(#app-emblem-ares-atlas-clip)">
-                        <circle cx="28.5" cy="28.5" r="13.5" fill="#c85a32" />
-                        <ellipse
-                          cx="32"
-                          cy="20"
-                          rx="5.5"
-                          ry="2.2"
-                          fill="#f5efe2"
-                          fill-opacity="0.65"
-                        />
-                        <ellipse
-                          cx="32"
-                          cy="32"
-                          rx="13.5"
-                          ry="4.5"
-                          stroke="#f5efe2"
-                          stroke-opacity="0.28"
-                          stroke-width="0.9"
-                        />
-                        <ellipse
-                          cx="32"
-                          cy="32"
-                          rx="5.5"
-                          ry="13.5"
-                          stroke="#f5efe2"
-                          stroke-opacity="0.28"
-                          stroke-width="0.9"
-                        />
-                      </g>
-                      <circle
-                        cx="32"
-                        cy="32"
-                        r="13.5"
-                        stroke="#e5b963"
-                        stroke-opacity="0.6"
-                        stroke-width="1.2"
-                      />
-                      <g transform="rotate(-24 32 32)">
-                        <path
-                          d="M54 32A22 7.5 0 0 1 10 32"
-                          stroke="#e5b963"
-                          stroke-opacity="0.8"
-                          stroke-width="1.35"
-                        />
-                        <circle cx="48" cy="37.1" r="2.1" fill="#f6d794" />
-                      </g>
-                    </svg>
-                  </span>
-                  <span class="app-meta">
-                    <span id="app-title-ares-atlas" class="app-title"
-                      >Ares Atlas</span
-                    >
-                    <span class="app-url">ares-atlas.com</span>
-                  </span>
-                  <span class="app-arrow" aria-hidden="true">&#8599;</span>
-                </span>
-                <span id="app-desc-ares-atlas" class="app-description">
-                  An interactive 3D map of Mars's terraforming, settlements, and
-                  megastructures across Kim Stanley Robinson's Mars trilogy.
-                </span>
-              </a>
-              <a
-                class="app-repo"
-                href="https://github.com/alvinqingxing/ares-atlas"
-                target="_blank"
-                rel="noopener"
-                aria-label="Source on GitHub for Ares Atlas"
-              >
-                <span class="icon icon-github" aria-hidden="true"></span>
-                <span class="app-repo-label">Source on GitHub</span>
-                <span class="app-repo-arrow" aria-hidden="true">&#8599;</span>
-              </a>
-            </article>
-          </div>
+              <span class="icon icon-github" aria-hidden="true"></span>
+              <span class="app-repo-label">Source on GitHub</span>
+              <span class="app-repo-arrow" aria-hidden="true">&#8599;</span>
+            </a>
+          </article>
 
-          <div class="carousel-controls">
-            <button
-              type="button"
-              class="carousel-btn carousel-prev"
-              aria-label="Previous app"
-              disabled
+          <article class="app-card">
+            <a
+              class="app-primary"
+              href="https://xiangqionline.net/"
+              target="_blank"
+              rel="noopener"
+              aria-labelledby="app-title-xiangqi"
+              aria-describedby="app-desc-xiangqi"
             >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M15 18l-6-6 6-6" />
-              </svg>
-            </button>
-
-            <div
-              class="carousel-dots"
-              role="group"
-              aria-label="Choose app slide"
-            ></div>
-
-            <button
-              type="button"
-              class="carousel-btn carousel-next"
-              aria-label="Next app"
+              <span class="app-header">
+                <span class="app-emblem" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 64 64"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <rect
+                      x="6"
+                      y="6"
+                      width="52"
+                      height="52"
+                      rx="10"
+                      fill="#0b1a33"
+                      stroke="#e5b963"
+                      stroke-opacity="0.35"
+                      stroke-width="1.5"
+                    />
+                    <path
+                      d="M16 12V52M32 12V52M48 12V52M12 16H52M12 32H52M12 48H52M16 16L48 48M48 16L16 48"
+                      stroke="#e5b963"
+                      stroke-opacity="0.28"
+                      stroke-width="1.15"
+                    />
+                    <circle
+                      cx="33.5"
+                      cy="34"
+                      r="16.5"
+                      fill="#152b4f"
+                      stroke="#e5b963"
+                      stroke-opacity="0.5"
+                      stroke-width="1.2"
+                    />
+                    <circle
+                      cx="31.5"
+                      cy="31.5"
+                      r="16.5"
+                      fill="#f5efe2"
+                      stroke="#e5b963"
+                      stroke-width="1.2"
+                    />
+                    <circle
+                      cx="31.5"
+                      cy="31.5"
+                      r="13.5"
+                      stroke="#b63434"
+                      stroke-opacity="0.45"
+                      stroke-width="1"
+                    />
+                    <path
+                      d="M25.5 24H37.5"
+                      stroke="#b63434"
+                      stroke-width="1.75"
+                      stroke-linecap="round"
+                    />
+                    <rect
+                      x="26"
+                      y="27.2"
+                      width="11"
+                      height="6.8"
+                      rx="0.9"
+                      stroke="#b63434"
+                      stroke-width="1.65"
+                    />
+                    <path
+                      d="M26 30.6H37M24.2 37.4H38.8M31.5 21.6V41.2"
+                      stroke="#b63434"
+                      stroke-width="1.75"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </span>
+                <span class="app-meta">
+                  <span id="app-title-xiangqi" class="app-title"
+                    >Xiangqi</span
+                  >
+                  <span class="app-url">xiangqionline.net</span>
+                </span>
+                <span class="app-arrow" aria-hidden="true">&#8599;</span>
+              </span>
+              <span id="app-desc-xiangqi" class="app-description">
+                Play traditional Xiangqi (Chinese chess) against an AI or in
+                2-player local mode, with traditional notation and FEN
+                support.
+              </span>
+            </a>
+            <a
+              class="app-repo"
+              href="https://github.com/alvinqingxing/xiangqi"
+              target="_blank"
+              rel="noopener"
+              aria-label="Source on GitHub for Xiangqi"
             >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M9 18l6-6-6-6" />
-              </svg>
-            </button>
-
-            <p
-              class="sr-only carousel-status"
-              aria-live="polite"
-              aria-atomic="true"
-            ></p>
-          </div>
+              <span class="icon icon-github" aria-hidden="true"></span>
+              <span class="app-repo-label">Source on GitHub</span>
+              <span class="app-repo-arrow" aria-hidden="true">&#8599;</span>
+            </a>
+          </article>
         </div>
       </section>
 
@@ -1035,6 +1060,6 @@
       </div>
     </footer>
 
-    <script type="module" src="/src/script.js?v=10"></script>
+    <script type="module" src="/src/script.js?v=11"></script>
   </body>
 </html>

@@ -628,48 +628,18 @@ h2.display-heading::after {
   box-shadow: var(--shadow-book-hover), 0 0 0 2px var(--accent-bright);
 }
 
-/* Apps section (carousel) */
-.apps-carousel {
-  --carousel-gap: 0.9rem;
-  position: relative;
-  width: 100%;
-}
-
-.apps-track {
-  position: relative;
-  display: flex;
-  gap: var(--carousel-gap);
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  overscroll-behavior-x: contain;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-  padding-block: 0.5rem 1.25rem;
-  margin-block: -0.5rem -1.25rem;
-  padding-inline: 0.25rem;
-  margin-inline: -0.25rem;
-  scroll-padding-inline: 0.25rem;
-}
-
-.apps-track::-webkit-scrollbar {
-  display: none;
-}
-
-.apps-track:focus-visible {
-  outline: 2px solid var(--accent-bright);
-  outline-offset: 4px;
-  border-radius: 1.05rem;
+/* Apps section */
+.apps-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
 }
 
 .app-card {
-  flex: 0 0 100%;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
   display: flex;
   flex-direction: column;
   border-radius: 0.95rem;
-  overflow: hidden;
+  overflow: clip;
   background: var(--surface-card-nested);
   border: 1px solid var(--border-card-nested);
   box-shadow: var(--shadow-app);
@@ -804,88 +774,6 @@ h2.display-heading::after {
   box-shadow: var(--shadow-app-focus);
 }
 
-.carousel-controls {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  margin-top: 1.15rem;
-}
-
-.carousel-controls[hidden] {
-  display: none;
-}
-
-.carousel-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  border: 1px solid var(--border-pill);
-  background-color: var(--surface-pill);
-  color: var(--accent);
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition: color 0.18s ease, background-color 0.18s ease,
-    border-color 0.18s ease, transform 0.18s ease, opacity 0.18s ease;
-}
-
-.carousel-btn svg {
-  display: block;
-  width: 1.15rem;
-  height: 1.15rem;
-}
-
-.carousel-btn:disabled {
-  opacity: 0.36;
-  cursor: not-allowed;
-  border-color: var(--border-disabled);
-  color: var(--text-muted);
-}
-
-.carousel-dots {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.2rem;
-}
-
-.carousel-dot {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 44px;
-  border: none;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.carousel-dot::before {
-  content: "";
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: var(--radius-pill);
-  background-color: var(--text-muted);
-  opacity: 0.48;
-  transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.2s ease, opacity 0.2s ease;
-}
-
-.carousel-dot[aria-current="true"]::before {
-  width: 1.45rem;
-  background-color: var(--accent);
-  opacity: 1;
-}
-
-.sr-only,
 .hp-field {
   position: absolute;
   width: 1px;
@@ -1182,18 +1070,6 @@ h2.display-heading::after {
     transform: translate(2px, -2px);
   }
 
-  .carousel-btn:hover:not(:disabled) {
-    color: var(--accent-bright);
-    background-color: var(--surface-pill-hover);
-    border-color: var(--border-strong);
-    transform: translateY(-1px);
-  }
-
-  .carousel-dot:hover:not([aria-current="true"])::before {
-    background-color: var(--accent);
-    opacity: 0.85;
-  }
-
   .app-repo:hover {
     background-color: var(--accent-hover-tint);
     border-top-color: var(--border-repo-hover);
@@ -1228,8 +1104,7 @@ h2.display-heading::after {
 }
 
 /* Press feedback (after @media (hover: hover) so :active overrides :hover) */
-#themeToggle:active,
-.carousel-btn:active:not(:disabled) {
+#themeToggle:active {
   transform: scale(0.95);
 }
 
@@ -1239,12 +1114,9 @@ h2.display-heading::after {
 
 /* Container-responsive card enhancements */
 @container (min-width: 36rem) {
-  .apps-carousel {
-    --carousel-gap: 1.25rem;
-  }
-
-  .app-card {
-    flex: 0 0 calc((100% - var(--carousel-gap)) / 2);
+  .apps-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
   }
 }
 
@@ -1359,8 +1231,7 @@ h2.display-heading::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html,
-  .apps-track {
+  html {
     scroll-behavior: auto;
   }
 

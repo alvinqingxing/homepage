@@ -1,4 +1,3 @@
-import { initAppsCarousel } from "./carousel.js?v=2";
 import {
   initContactForm,
   refreshFormToken,
@@ -201,12 +200,6 @@ if (contactEl && !turnstileLoaded) {
   );
   contactObserver.observe(contactEl);
 }
-
-// Apps Carousel
-initAppsCarousel({
-  root: document.querySelector("#apps .apps-carousel"),
-  prefersReducedMotion,
-});
 
 // Portrait Boop Animation (desktop hover + mobile tap)
 const alvin = document.getElementById("alvin");

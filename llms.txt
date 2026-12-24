@@ -17,6 +17,7 @@ Prior to his career in technology, Alvin worked in academia. He holds an M.A. in
 * [Mahjong Dojo](https://mahjong-dojo.org/) — Learn and practice Mahjong with interactive gameplay and guided training.
 * [Stillness](https://mindfulnesstimer.org/) — A calm, distraction-free mindfulness and meditation timer for daily sitting practice.
 * [Ares Atlas](https://ares-atlas.com/) — An interactive 3D map of Mars's terraforming, settlements, and megastructures across Kim Stanley Robinson's Mars trilogy.
+* [Xiangqi](https://xiangqionline.net/) — Play traditional Xiangqi (Chinese chess) against an AI or in 2-player local mode, with traditional notation and FEN support.
 
 ## Online Profiles
 * [Personal Website](https://alvinlim.dev)

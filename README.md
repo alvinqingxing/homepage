@@ -11,7 +11,7 @@ Welcome to the repository for my personal homepage! This site serves as a lightw
 Built with vanilla web technologies and Cloudflare Pages for minimal overhead:
 
 * **HTML5 & Mobile-First CSS:** Semantic single-page layout (`src/styles.css`) with light/dark theme support, container queries, fluid typography, safe-area insets, and `prefers-reduced-motion` support.
-* **Vanilla JavaScript (ES Modules):** Sticky navigation scroll-spy, accessible scroll-snap apps carousel (`src/carousel.js`), light/dark WebGL2 sky & drifting clouds background shader (`src/shader.js`) with SVG fallbacks, and deferred analytics/widget loading.
+* **Vanilla JavaScript (ES Modules):** Sticky navigation scroll-spy, light/dark WebGL2 sky & drifting clouds background shader (`src/shader.js`) with SVG fallbacks, and deferred analytics/widget loading.
 * **Cloudflare Pages Functions:** Serverless contact form API (`/api/form-token`, `/api/submit`) protected with Cloudflare Turnstile, HMAC signed timestamps, honeypot filtering, and Resend email delivery.
 
 ---
@@ -31,7 +31,7 @@ Built with vanilla web technologies and Cloudflare Pages for minimal overhead:
 ├── fonts/              # Self-hosted WOFF2 fonts
 ├── functions/api/      # Cloudflare Pages Functions (form-token, submit)
 ├── images/             # AVIF/WebP/JPEG images, SVG icons, and favicons
-├── src/                # Client-side styles & ES modules (styles.css, script.js, carousel.js, shader.js, contact.js)
+├── src/                # Client-side styles & ES modules (styles.css, script.js, shader.js, contact.js)
 ├── _headers            # CSP, security, and cache headers
 ├── 404.html            # Custom 404 page
 ├── index.html          # Main entry point
