@@ -12,11 +12,11 @@ Prior to his career in technology, Alvin worked in academia. He holds an M.A. in
 * **China and Southeast Asia in the Xi Jinping Era** (Bloomsbury / Lexington Books)
 
 ## Apps
-* [Go Dojo](https://go-dojo.org/) — Learn and practice Go with interactive tactical puzzles, AI matches, and post-game analysis.
+* [Ares Atlas](https://ares-atlas.com/) — An interactive 3D map of Mars's terraforming, settlements, and megastructures across Kim Stanley Robinson's Mars trilogy.
 * [Big Two](https://big-two.org/) — Play the classic Chinese climbing card game 鋤大弟 (chor dai di), also known as Big Two.
+* [Go Dojo](https://go-dojo.org/) — Learn and practice Go with interactive tactical puzzles, AI matches, and post-game analysis.
 * [Mahjong Dojo](https://mahjong-dojo.org/) — Learn and practice Mahjong with interactive gameplay and guided training.
 * [Stillness](https://mindfulnesstimer.org/) — A calm, distraction-free mindfulness and meditation timer for daily sitting practice.
-* [Ares Atlas](https://ares-atlas.com/) — An interactive 3D map of Mars's terraforming, settlements, and megastructures across Kim Stanley Robinson's Mars trilogy.
 * [Xiangqi](https://xiangqionline.net/) — Play traditional Xiangqi (Chinese chess) against an AI or in 2-player local mode, with traditional notation and FEN support.
 
 ## Online Profiles
