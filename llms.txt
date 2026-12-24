@@ -16,6 +16,7 @@ Prior to his career in technology, Alvin worked in academia. He holds an M.A. in
 * [Big Two](https://big-two.org/) — Play the classic Chinese climbing card game 鋤大弟 (chor dai di), also known as Big Two.
 * [Mahjong Dojo](https://mahjong-dojo.org/) — Learn and practice Mahjong with interactive gameplay and guided training.
 * [Stillness](https://mindfulnesstimer.org/) — A calm, distraction-free mindfulness and meditation timer for daily sitting practice.
+* [Ares Atlas](https://ares-atlas.com/) — An interactive 3D map of Mars's terraforming, settlements, and megastructures across Kim Stanley Robinson's Mars trilogy.
 
 ## Online Profiles
 * [Personal Website](https://alvinlim.dev)
