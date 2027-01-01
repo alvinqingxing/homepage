@@ -19,6 +19,7 @@ Prior to his career in technology, Alvin worked in academia. He holds an M.A. in
 * [Royal Game of Ur](https://royal-game-ur.com/) — Learn and play the ancient Mesopotamian board game with interactive tutorials, selectable historical rulesets, and an AI opponent.
 * [Stillness](https://mindfulnesstimer.org/) — A calm, distraction-free mindfulness and meditation timer for daily sitting practice.
 * [Xiangqi](https://xiangqionline.net/) — Play traditional Xiangqi (Chinese chess) against an AI or in 2-player local mode, with traditional notation and FEN support.
+* [Years of Rice and Salt](https://years-rice-salt.alvin-851.workers.dev/) — An interactive historical atlas and reincarnation timeline tracing recurring souls and shifting empires across Kim Stanley Robinson's alternate-history novel.
 
 ## Online Profiles
 * [Personal Website](https://alvinlim.dev)
